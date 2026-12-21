@@ -1,0 +1,22 @@
+{
+  "id": "UX-001",
+  "runId": "run-01",
+  "source": "ux",
+  "status": "detected",
+  "severity": "high",
+  "title": "Chat widget blocks checkout",
+  "route": "/cart",
+  "viewport": [390, 844],
+  "files": [],
+  "observed": "The chat launcher receives a tap on Checkout.",
+  "steps": ["Seed cart with one item", "Open /cart", "Tap Checkout"],
+  "requiredChanges": [
+    "Keep the chat launcher clear of the checkout control on mobile."
+  ],
+  "acceptanceCriteria": [
+    "A normal tap opens /checkout at 390 x 844.",
+    "The chat launcher still opens chat.",
+    "Checkout still works at 1440 x 900."
+  ],
+  "evidence": [{ "kind": "screenshot", "path": "UX-001/before.png" }]
+}

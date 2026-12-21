@@ -1,0 +1,56 @@
+body {
+  margin: 6vw auto;
+  max-width: 740px;
+  padding: 20px;
+  background: #faf7ed;
+  color: #143b32;
+  font: 18px system-ui;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+}
+a {
+  color: inherit;
+}
+h1 {
+  font: 48px Georgia;
+}
+article {
+  padding: 20px;
+  background: #d7ead4;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+article + article {
+  background: #dfe3fa;
+}
+button {
+  background: #154536;
+  color: white;
+  cursor: pointer;
+  border: none;
+  border-radius: 28px;
+  width: 132px;
+  height: 52px;
+  font: inherit;
+}
+#chat,
+aside {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #993b21;
+}
+aside {
+  bottom: 84px;
+  background: white;
+  padding: 18px;
+}
+@media (max-width: 520px) {
+  #checkout {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+  }
+}
