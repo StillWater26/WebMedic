@@ -1,0 +1,38 @@
+WEBMEDIC — PERSON 3 CROSS-PAGE INTEGRATION PATCH
+
+Apply this ZIP at the root of your existing WebMedic repository. Keep the folder paths intact and allow the five files in this patch to replace their matching files. No other project files are included.
+
+WHAT THIS CONNECTS
+- Main Dashboard fixture -> Morning Report fixture route.
+- Main Dashboard fixture -> Verification fixture route.
+- Morning Report data is assembled from the exact same run, issue, attempt, result and event records used by the dashboard.
+- Verification displays those same six check results and derives its verdict through the shared reporting verdict function.
+- Live Verification reads the selected run's persisted detail (`GET /runs/:runId`) instead of substituting preview data after an API failure.
+- Sample evidence paths are clearly identified and do not trigger fake live evidence requests.
+
+HOW TO CHECK IN WINDOWS
+1. Extract this ZIP into the WebMedic repository root.
+2. Use the repository runtime versions: Node 24.24.0 and npm 11.
+3. From the repository root run: `npm run typecheck:dashboard`
+4. Run: `npm test`
+5. Start the dashboard from the repository root: `npx vite --config apps/dashboard/vite.config.ts --host 127.0.0.1 --port 5174`
+6. Open `http://127.0.0.1:5174/`. When the API is offline, the dashboard labels its data as a fixture.
+7. Click OPEN MORNING REPORT and OPEN VERIFICATION. Both pages should carry the `sample-dashboard-001` fixture data.
+
+DIRECT PREVIEWS
+- `http://127.0.0.1:5174/morning-report.html?fixture=dashboard&runId=sample-dashboard-001`
+- `http://127.0.0.1:5174/verification.html?fixture=dashboard&runId=sample-dashboard-001`
+- Standalone report samples remain available at `?sample=001` and `?sample=002`.
+- Standalone verification sample remains available at `?preview=1`.
+
+LIVE API CONTRACT
+- Morning Report live route still expects `GET /runs/:runId/report-data` (or `{ reportData: ... }`).
+- Verification live route expects `GET /runs/:runId` to return `{ run, issues, attempts, results, mode }`.
+- Both require Person 1's API on port 3001. Missing live APIs are shown as unavailable; they do not silently fall back to sample records.
+
+VALIDATION PERFORMED IN THE PATCH BUILD ENVIRONMENT
+- Dashboard TypeScript check passed.
+- Root TypeScript check passed.
+- ESLint passed on all changed TypeScript files.
+- 26 contract, reporting, Sonar and dashboard/report integration tests passed using Node 22's experimental TypeScript stripping.
+- Browser/build tests could not be run in this Linux container because the copied node_modules contains the Windows Rollup optional binary, not the Linux binary. Use `npm ci` with the pinned Windows runtime on your machine before browser/build verification.

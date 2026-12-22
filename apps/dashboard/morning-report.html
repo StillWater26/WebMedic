@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1C1B19">
+<title>WebMedic — Morning Report / The Night Shift Casebook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,20,1;9..144,600,20,1;9..144,700,20,1&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--desk:#1C1B19;--cover:#23211E;--spine:#7A2820;--foil:#E5B93C;--paper:#F5F2EB;--paper2:#FAF8F2;--paper3:#EAE4D8;--ink:#141414;--muted:#716B61;--rule:rgba(20,20,20,.72);--red:#C83E2B;--green:#1E7E52;--amber:#E5B93C;--terminal:#1A1B1E;--serif:'Fraunces','Iowan Old Style',Georgia,serif;--mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;--sans:'Inter','Helvetica Neue',Arial,sans-serif;--shadow:0 22px 55px rgba(0,0,0,.27)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--desk)}body{margin:0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;background:var(--paper)}button,input,textarea{font:inherit}button,a,summary{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:3px}a{color:inherit}.mono{font-family:var(--mono)}.eyebrow{font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}.muted{color:var(--muted)}.hidden{display:none!important}
+/* Persistent command rail */
+.command-rail{position:fixed;z-index:90;inset:0 0 auto;height:54px;padding:0 clamp(14px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:12px;color:#F5F2EB;background:rgba(28,27,25,.88);border-bottom:1px solid rgba(229,185,60,.28);backdrop-filter:blur(12px);transition:background .25s,color .25s,border-color .25s}.command-rail.on-paper{color:var(--ink);background:rgba(245,242,235,.94);border-bottom:1px solid rgba(20,20,20,.24)}.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.brand-mark{width:25px;height:25px;display:grid;place-items:center;border:1px solid currentColor;font:700 16px var(--serif);transform:rotate(-6deg)}.brand-sub{font:10px var(--mono);font-weight:400;letter-spacing:.06em;opacity:.7}.rail-right{display:flex;align-items:center;gap:10px}.rail-status{display:inline-flex;align-items:center;gap:7px;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.rail-status:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(229,185,60,.14)}.rail-status.live:before{background:#50B987}.rail-button{height:31px;padding:0 10px;border:1px solid currentColor;background:transparent;color:inherit;font:9px var(--mono);letter-spacing:.07em;text-transform:uppercase}.rail-button:hover{background:var(--foil);color:var(--ink);border-color:var(--foil)}.rail-button.primary{background:var(--foil);border-color:var(--foil);color:var(--ink)}.rail-button.primary:hover{background:#F2D36C}.rail-separator{width:1px;height:20px;background:currentColor;opacity:.25}.rail-play{display:flex;gap:7px;align-items:center}
+/* Act I: hardcover opening runway */
+.case-runway{height:155svh;background:var(--desk);position:relative;isolation:isolate}.case-sticky{position:sticky;top:0;height:100svh;min-height:610px;overflow:hidden;display:grid;place-items:center;padding:78px 22px 30px;background-color:var(--desk);background-image:radial-gradient(rgba(255,255,255,.07) .55px,transparent .7px),linear-gradient(115deg,rgba(255,255,255,.025),transparent 38%,rgba(0,0,0,.12));background-size:7px 7px,100% 100%}.desk-label{position:absolute;top:76px;left:clamp(20px,4vw,64px);color:rgba(245,242,235,.58);font:9px var(--mono);letter-spacing:.16em;text-transform:uppercase}.desk-corner{position:absolute;bottom:38px;right:clamp(20px,4vw,64px);color:rgba(245,242,235,.45);font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}.book-wrap{position:relative;width:min(1180px,92vw);height:min(800px,78svh);min-height:540px;perspective:1800px;filter:drop-shadow(0 32px 40px rgba(0,0,0,.35))}.book-base{position:absolute;inset:0;border:1px solid #0F0E0D;background:var(--paper);box-shadow:inset 0 0 0 9px rgba(20,20,20,.05),inset 18px 0 22px rgba(0,0,0,.12);overflow:hidden}.book-base:before{content:'';position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(20,20,20,.13),transparent 3%,transparent 97%,rgba(20,20,20,.08)),radial-gradient(rgba(20,20,20,.11) .45px,transparent .65px);background-size:100% 100%,6px 6px;pointer-events:none}.inside-spread{position:absolute;inset:0;padding:36px 42px 34px 66px;display:grid;grid-template-columns:1fr 1fr;gap:30px;background:linear-gradient(90deg,#E8E1D4 0%,#F5F2EB 8%,#F5F2EB 49.7%,#DED7CA 50%,#F5F2EB 52%,#F5F2EB 100%)}.inside-spread:after{content:'';position:absolute;top:0;bottom:0;left:50%;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.24),rgba(0,0,0,.08));opacity:.5}.spread-left,.spread-right{position:relative;z-index:1;padding-top:18px}.spread-kicker{color:var(--red);font:10px var(--mono);letter-spacing:.13em;text-transform:uppercase}.spread-title{margin:18px 0 8px;font:600 clamp(32px,4.8vw,62px)/.95 var(--serif);letter-spacing:-.045em}.spread-note{max-width:360px;color:#5A554D;font:11px/1.7 var(--mono)}.spread-schematic{width:100%;max-width:440px;margin-top:28px}.spread-right{display:flex;flex-direction:column;justify-content:space-between}.spread-index{display:grid;gap:13px;margin-top:20px}.spread-index a{display:flex;align-items:center;gap:12px;text-decoration:none;border-bottom:1px solid rgba(20,20,20,.22);padding:0 0 10px;font:10px var(--mono);text-transform:uppercase}.spread-index b{color:var(--red);font-weight:500}.spread-seal{align-self:flex-end;border:2px solid var(--red);padding:12px 16px;color:var(--red);font:800 13px var(--sans);letter-spacing:.1em;transform:rotate(-7deg)}
+.book-cover{position:absolute;z-index:4;inset:0;transform-origin:left center;transform-style:preserve-3d;will-change:transform}.cover-face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden}.cover-front{background:var(--cover);color:var(--paper);border:1px solid #090908;box-shadow:inset 0 0 0 8px rgba(229,185,60,.07),inset 0 0 0 9px rgba(229,185,60,.2);padding:clamp(22px,3vw,42px) clamp(22px,4vw,52px) 28px 74px;display:flex;flex-direction:column;background-image:radial-gradient(rgba(255,255,255,.08) .45px,transparent .7px),linear-gradient(135deg,rgba(255,255,255,.035),transparent 42%,rgba(0,0,0,.28));background-size:6px 6px,100% 100%}.cover-front:before{content:'';position:absolute;left:0;top:0;bottom:0;width:34px;background:var(--spine);box-shadow:inset -5px 0 7px rgba(0,0,0,.35),inset 2px 0 1px rgba(229,185,60,.2)}.cover-front:after{content:'';position:absolute;inset:14px;border:1px solid rgba(229,185,60,.42);pointer-events:none}.cover-inside{transform:rotateY(180deg);background:#E7E0D3;color:var(--ink);border:1px solid #111;display:grid;place-items:center}.cover-inside .inside-mark{width:70%;height:72%;border:1px solid rgba(20,20,20,.28);display:grid;place-items:center;text-align:center;font:10px/1.8 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#736D62;background:radial-gradient(rgba(20,20,20,.1) .5px,transparent .7px);background-size:7px 7px}.cover-topline{display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:1;color:rgba(245,242,235,.65);font:9px var(--mono);letter-spacing:.16em;text-transform:uppercase}.foil-rule{height:1px;background:linear-gradient(90deg,transparent,var(--foil),transparent);opacity:.65;margin:16px 0 20px}.cover-main{position:relative;z-index:1;display:grid;grid-template-columns:1.03fr .97fr;gap:22px;align-items:center;flex:1;min-height:0}.cover-title{margin:0;color:var(--foil);font:700 clamp(48px,7.2vw,98px)/.85 var(--serif);letter-spacing:-.065em;text-transform:uppercase;text-shadow:0 2px 0 #6B5014,0 0 16px rgba(229,185,60,.12)}.cover-title span{display:block;font-size:.47em;letter-spacing:.04em;margin-top:15px}.cover-deck{max-width:470px;margin:18px 0 0;color:rgba(245,242,235,.74);font:12px/1.65 var(--mono)}.dossier-label{position:relative;display:inline-grid;grid-template-columns:1fr auto;gap:9px 18px;width:min(100%,390px);margin-top:25px;padding:14px 16px;background:#F8F6EE;color:#171614;border:1px solid #B7B0A1;box-shadow:5px 5px 0 rgba(0,0,0,.23);transform:rotate(-1.2deg)}.dossier-label:before{content:'';position:absolute;top:-8px;left:42%;width:74px;height:16px;background:rgba(229,185,60,.65);border:1px solid rgba(20,20,20,.12);transform:rotate(-3deg)}.dossier-label small{font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#655F55}.dossier-label strong{font:600 13px var(--mono);overflow-wrap:anywhere}.dossier-label .case-value{font-size:15px}.cover-stamp{grid-row:1/3;grid-column:2;align-self:center;justify-self:end;max-width:160px;border:3px solid var(--red);padding:8px 10px;color:var(--red);font:800 12px/1.15 var(--sans);letter-spacing:.08em;text-align:center;transform:rotate(-8deg)}.cover-stamp.verified{border-color:var(--green);color:var(--green)}.cover-stamp.failed{border-color:var(--red);color:var(--red)}.cover-art-wrap{position:relative;display:grid;place-items:center;min-height:260px}.cover-art{width:min(100%,440px);height:auto;filter:drop-shadow(0 14px 15px rgba(0,0,0,.3))}.cover-art-note{position:absolute;right:2%;bottom:1%;padding:10px 12px;background:var(--foil);color:var(--ink);border:1px solid #0C0B09;max-width:150px;font:9px/1.5 var(--mono);transform:rotate(3deg)}.issue-box{position:absolute;right:3%;top:3%;padding:8px 10px;border:1px solid var(--foil);color:var(--foil);font:9px var(--mono);letter-spacing:.1em;transform:rotate(3deg)}.cover-bottom{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:end;margin-top:15px}.cover-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(229,185,60,.5);border-bottom:1px solid rgba(229,185,60,.5)}.cover-metric{padding:12px 10px 12px 0;min-width:0}.cover-metric+.cover-metric{border-left:1px solid rgba(229,185,60,.35);padding-left:12px}.cover-metric b{display:block;color:var(--foil);font:600 22px var(--serif)}.cover-metric span{display:block;margin-top:4px;color:rgba(245,242,235,.68);font:8px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase}.cover-footer{display:flex;justify-content:space-between;gap:12px;color:rgba(245,242,235,.52);font:8px var(--mono);letter-spacing:.13em;text-transform:uppercase;margin-top:13px}.cassette{border:1px solid rgba(229,185,60,.58);background:#302D28;padding:10px 12px;color:var(--paper);min-width:0}.cassette-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--foil);font:8px var(--mono);letter-spacing:.12em}.cassette-body{display:flex;align-items:center;gap:11px;margin-top:8px}.cassette-reel{width:42px;height:27px;border:1px solid rgba(245,242,235,.55);position:relative;display:flex;justify-content:space-around;align-items:center}.cassette-reel:before,.cassette-reel:after{content:'';width:10px;height:10px;border-radius:50%;border:1px solid var(--foil)}.waveform{height:28px;flex:1;display:flex;align-items:center;gap:3px;overflow:hidden}.waveform i{display:block;width:3px;height:7px;background:var(--foil);opacity:.75;border-radius:2px;transform-origin:center;animation:none}.cassette.playing .waveform i{animation:wave .55s ease-in-out infinite alternate}.waveform i:nth-child(3n){animation-delay:.15s}.waveform i:nth-child(4n){animation-delay:.28s}.waveform i:nth-child(5n){animation-delay:.08s}@keyframes wave{to{transform:scaleY(3.4);opacity:1}}.cassette-actions{display:flex;gap:6px;margin-top:8px}.cassette-actions button{border:1px solid rgba(245,242,235,.45);background:transparent;color:var(--paper);padding:6px 8px;font:8px var(--mono);letter-spacing:.06em}.cassette-actions button:first-child{background:var(--foil);border-color:var(--foil);color:var(--ink)}.cassette-subtitle{min-height:22px;margin-top:6px;color:#D1C9B8;font:8px/1.45 var(--mono)}.open-cue{position:absolute;z-index:2;bottom:14px;left:50%;transform:translateX(-50%);color:rgba(245,242,235,.55);font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}.open-cue span{color:var(--foil)}
+/* Act II: pinned forensic board */
+.board-section{position:relative;padding:clamp(48px,7vw,94px) 0 110px;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(rgba(20,20,20,.09) .45px,transparent .65px);background-size:6px 6px}.board-shell{width:min(1440px,calc(100% - 56px));margin:0 auto}.board-intro{display:grid;grid-template-columns:1fr minmax(230px,370px);gap:30px;align-items:end;margin-bottom:44px}.board-intro .kicker{color:var(--red)}.board-intro h1{margin:10px 0 0;font:600 clamp(42px,6vw,76px)/.92 var(--serif);letter-spacing:-.055em}.board-intro p{margin:0;color:#645E55;font:10px/1.7 var(--mono)}.board-caption{display:flex;justify-content:space-between;gap:14px;padding:10px 13px;border:1px solid var(--ink);background:var(--paper2);font:9px var(--mono);letter-spacing:.11em;text-transform:uppercase}.board-caption strong{color:var(--red);font-weight:500}.board-stage{position:relative;margin-top:18px;padding:28px 2px 44px;isolation:isolate}.board-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px clamp(24px,5vw,72px);align-items:start}.station{position:relative;min-width:0;background:var(--paper2);border:1.5px solid var(--ink);box-shadow:7px 8px 0 rgba(20,20,20,.11);padding:24px clamp(17px,2.1vw,28px) 22px;transition:box-shadow .18s,transform .18s,border-color .18s;scroll-margin-top:105px}.station:nth-child(1){grid-column:1;transform:rotate(-.45deg);margin-top:15px}.station:nth-child(2){grid-column:2;transform:rotate(.55deg);margin-top:58px}.station:nth-child(3){grid-column:1;transform:rotate(.3deg);margin-top:8px}.station:nth-child(4){grid-column:2;transform:rotate(-.5deg);margin-top:48px}.station:nth-child(5){grid-column:1/3;max-width:980px;width:86%;justify-self:center;transform:rotate(.18deg);margin-top:24px}.station.active{z-index:4;border-color:var(--red);box-shadow:10px 12px 0 rgba(200,62,43,.13);transform:translateY(-2px) rotate(0) scale(1.008)}.station-pin{position:absolute;top:-14px;left:26px;width:25px;height:25px;border-radius:50%;background:var(--red);border:3px solid #8D271E;box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 2px 2px rgba(255,255,255,.35);z-index:5}.station-pin:after{content:'';position:absolute;left:8px;top:7px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55)}.station-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid rgba(20,20,20,.26)}.station-number{display:flex;align-items:center;gap:9px;color:var(--red);font:500 9px var(--mono);letter-spacing:.1em}.station-number b{font-size:12px}.station-status{padding:5px 7px;border:1px solid rgba(20,20,20,.45);font:8px var(--mono);letter-spacing:.06em;text-transform:uppercase;text-align:right}.station h2{margin:18px 0 10px;font:600 clamp(25px,3.1vw,38px)/1 var(--serif);letter-spacing:-.035em}.station-summary{margin:0 0 18px;color:#4F4A42;font-size:12px;line-height:1.7}.station-aside{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--foil);background:#F1E7C9;color:#403827;font:10px/1.55 var(--mono)}.station-aside b{display:block;margin-bottom:4px;font-size:8px;letter-spacing:.12em}.thread-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}.thread-path{fill:none;stroke:var(--red);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px rgba(20,20,20,.16));stroke-dasharray:8 5}.thread-node{fill:var(--red);stroke:#791E17;stroke-width:2}.thread-node-core{fill:var(--foil)}.board-dock{position:sticky;z-index:30;bottom:12px;display:flex;justify-content:center;margin:35px auto 0;pointer-events:none}.dock-inner{pointer-events:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px;background:rgba(28,27,25,.94);border:1px solid rgba(229,185,60,.55);box-shadow:0 9px 28px rgba(0,0,0,.22);backdrop-filter:blur(10px)}.dock-inner button{border:1px solid rgba(245,242,235,.3);background:transparent;color:var(--paper);padding:9px 11px;font:8px var(--mono);letter-spacing:.09em}.dock-inner button[aria-current="step"]{background:var(--foil);border-color:var(--foil);color:var(--ink)}.dock-inner button:hover{border-color:var(--foil)}.dock-arrow{color:var(--foil);font:10px var(--mono);padding:0 2px}
+/* Evidence modules */
+.evidence-details{margin-top:18px;border:1px solid var(--ink);background:#F1EEE5}.evidence-details>summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 13px;cursor:pointer;list-style:none;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.evidence-details>summary::-webkit-details-marker{display:none}.evidence-details>summary:after{content:'[ + ]';color:var(--red)}.evidence-details[open]>summary:after{content:'[ − ]'}.evidence-summary-right{display:flex;align-items:center;gap:8px}.pill{padding:5px 7px;border:1px solid var(--ink);font:8px var(--mono);letter-spacing:.05em}.pill.verified,.pill.pass{border-color:var(--green);color:var(--green)}.pill.failed,.pill.fail{border-color:var(--red);color:var(--red)}.pill.review,.pill.unknown{border-color:#A47A14;color:#8C6710}.evidence-content{padding:16px;border-top:1px solid rgba(20,20,20,.28)}.evidence-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.tool-button{min-height:34px;padding:0 10px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:8px var(--mono);letter-spacing:.08em;text-transform:uppercase}.tool-button:hover{background:var(--ink);color:var(--paper)}.artifact-missing{color:var(--muted);font:9px/1.6 var(--mono)}
+.exhibit{margin:0;padding:16px;background:#E9E3D7;border:1px solid var(--ink);position:relative}.exhibit:before{content:'';position:absolute;top:-8px;left:32px;width:70px;height:15px;background:rgba(229,185,60,.65);border:1px solid rgba(20,20,20,.1);transform:rotate(-4deg)}.exhibit-label,.exhibit-caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:8px var(--mono);letter-spacing:.08em;text-transform:uppercase}.browser-reconstruction{margin-top:12px;border:1.5px solid var(--ink);background:#FBFAF5}.browser-bar{height:28px;display:flex;align-items:center;gap:5px;padding:0 9px;background:#DCD7CB;border-bottom:1px solid var(--ink)}.browser-dot{width:6px;height:6px;border:1px solid var(--ink);border-radius:50%}.browser-url{margin-left:8px;color:#5F5A50;font:8px var(--mono)}.browser-body{position:relative;min-height:155px;display:grid;grid-template-columns:1fr .6fr;gap:14px;padding:18px}.mock-heading{width:74%;height:11px;background:var(--ink);margin-bottom:14px}.mock-line{height:5px;width:95%;margin:8px 0;background:#C9C3B6}.mock-line.short{width:55%}.mock-cta{display:inline-block;margin-top:10px;padding:8px 13px;border:1px solid var(--ink);background:var(--amber);font:9px var(--mono)}.mock-side{padding:10px;border:1px solid #B9B2A5;background:#EAE5D9}.mock-overlay{position:absolute;right:8%;bottom:16%;width:44%;padding:11px;border:1.5px solid var(--ink);background:#F4EFE4;box-shadow:4px 4px 0 rgba(20,20,20,.15);font-size:9px;line-height:1.45}.mock-overlay b{display:block;margin-bottom:5px;font:9px var(--mono)}.red-mark{position:absolute;right:7%;bottom:12%;width:86px;height:44px;border:3px solid var(--red);border-radius:50%;transform:rotate(-15deg)}.caption-note{margin-top:9px;color:var(--muted);font:8px/1.55 var(--mono)}
+.quote-card{margin:0 0 15px;padding:16px 18px;background:#FBFAF5;border:1px solid var(--ink);font:600 17px/1.4 var(--serif);position:relative}.quote-card small{display:block;margin-top:10px;color:var(--muted);font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase}.diagnosis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid rgba(20,20,20,.25);margin:0 0 14px}.diagnosis-grid>div{padding:10px;border-bottom:1px solid rgba(20,20,20,.2)}.diagnosis-grid>div:nth-child(odd){border-right:1px solid rgba(20,20,20,.2)}.diagnosis-grid dt{margin-bottom:5px;color:var(--muted);font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase}.diagnosis-grid dd{margin:0;font-size:10px;line-height:1.55}.terminal-box,.diff-box{overflow:hidden;border:1px solid #111;background:var(--terminal);color:#EAE7DF}.terminal-head,.diff-head{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #555;color:#D5CFC3;font:8px var(--mono);letter-spacing:.1em}.terminal-box pre,.diff-pre{margin:0;padding:13px;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#EAE7DF;font:9px/1.7 var(--mono)}.log-line.bad{color:#F0A096}.log-line.good{color:#9FE0B8}.log-line.dim{color:#B6B2A8}.diff-line{display:flex;gap:9px;white-space:pre;min-width:max-content;padding:1px 12px;font:9px/1.7 var(--mono)}.diff-line .sign{width:11px;color:#999}.diff-line.add{background:rgba(30,126,82,.18);color:#9FE0B8}.diff-line.remove{background:rgba(200,62,43,.18);color:#F0A096}.diff-line.context{color:#DDD8CD}.diff-note{margin-top:12px;padding:12px 14px;background:#F1E2B5;border-left:3px solid var(--amber);font:10px/1.55 var(--mono)}.sha-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font:8px var(--mono)}.sha-row code{overflow-wrap:anywhere;color:#4F4A42}.change-record{margin-top:15px;border:1px solid rgba(20,20,20,.32);background:#F8F5ED}.change-record summary{padding:10px 12px;cursor:pointer;font:8px var(--mono);letter-spacing:.08em}.change-record .change-body{padding:12px;border-top:1px solid rgba(20,20,20,.25)}
+.verdict-panel{padding:18px;background:#E9E4D8;border:1.5px solid var(--ink)}.verdict-head{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}.verdict-head strong{font:8px var(--mono);letter-spacing:.12em}.verdict-stamp{border:3px solid #987016;color:#987016;padding:8px 10px;font:800 12px var(--sans);letter-spacing:.1em;transform:rotate(-5deg)}.verdict-stamp.verified{border-color:var(--green);color:var(--green)}.verdict-stamp.failed{border-color:var(--red);color:var(--red)}.verdict-big{margin:18px 0 8px;font:600 clamp(27px,4vw,43px)/1 var(--serif);letter-spacing:-.04em}.verdict-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font:8px var(--mono);padding-bottom:12px;border-bottom:1px solid var(--ink)}.check-table{width:100%;border-collapse:collapse;margin-top:8px}.check-table th{text-align:left;color:var(--muted);font:8px var(--mono);letter-spacing:.08em;text-transform:uppercase}.check-table td,.check-table th{padding:10px 7px;border-bottom:1px solid rgba(20,20,20,.22);vertical-align:top}.check-table td{font-size:10px}.check-detail{display:block;margin-top:4px;color:var(--muted);font:8px/1.5 var(--mono)}.check-result{font:8px var(--mono);font-weight:600;white-space:nowrap}.check-result.pass{color:var(--green)}.check-result.fail{color:var(--red)}.check-result.unknown{color:#95700F}.verdict-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font:8px/1.6 var(--mono)}.issue-outcome{margin-top:13px;border-top:1px solid rgba(20,20,20,.25);padding-top:10px}.issue-outcome summary{cursor:pointer;font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase}.issue-outcome pre{white-space:pre-wrap;overflow-wrap:anywhere;font:8px/1.6 var(--mono)}
+.handover-box{border:1.5px solid var(--ink);background:#FBF9F2}.handover-group{padding:13px 15px;border-bottom:1px solid rgba(20,20,20,.25)}.handover-group:last-of-type{border-bottom:0}.handover-group h3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.handover-group.completed h3{color:var(--green)}.handover-group.needs-attention h3{color:var(--red)}.handover-group.not-established h3{color:#8C6710}.handover-group h3 span{border:1px solid currentColor;padding:3px 6px}.handover-list{list-style:none;margin:0;padding:0}.handover-list li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #D8D2C6}.handover-list strong{display:block;font-size:10px;line-height:1.4}.handover-list small{display:block;margin-top:4px;color:var(--muted);font:8px/1.5 var(--mono)}.task-priority{color:var(--red);font:8px var(--mono);white-space:nowrap}.jump-link{color:var(--red);font:12px var(--mono);text-decoration:none}.jump-link:hover{text-decoration:underline}.action-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:13px 15px;border-top:1px solid var(--ink)}.copy-status{color:var(--green);font:8px var(--mono)}
+.closing{padding:65px 0 34px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:1fr minmax(180px,340px);gap:24px;align-items:end}.closing h2{max-width:720px;margin:10px 0 0;font:600 clamp(39px,6vw,74px)/.93 var(--serif);letter-spacing:-.055em}.closing p{margin:0;color:var(--muted);font:9px/1.7 var(--mono)}.page-footer{display:flex;justify-content:space-between;gap:16px;padding:15px 0 25px;border-top:1px solid rgba(20,20,20,.4);color:var(--muted);font:8px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+/* Voice controls and drawers */
+.sticky-tape{position:fixed;z-index:75;left:50%;top:64px;transform:translateX(-50%) translateY(-12px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.sticky-tape.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}.sticky-tape .cassette{display:flex;align-items:center;gap:12px;padding:7px 10px;box-shadow:0 7px 22px rgba(0,0,0,.22)}.sticky-tape .cassette-head{white-space:nowrap}.sticky-tape .cassette-body{margin:0}.sticky-tape .waveform{width:80px;flex:none}.sticky-tape .cassette-actions{margin:0}.sticky-tape .cassette-subtitle{display:none}.sticky-subtitle{max-width:210px;color:#D1C9B8;font:7px/1.35 var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drawer-backdrop{position:fixed;z-index:110;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}.drawer-backdrop.open{opacity:1;pointer-events:auto}.case-drawer{position:fixed;z-index:111;right:0;top:0;bottom:0;width:min(560px,100%);padding:26px;background:var(--paper);border-left:1.5px solid var(--ink);transform:translateX(102%);transition:transform .28s ease;overflow:auto}.case-drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding-bottom:17px;border-bottom:1.5px solid var(--ink)}.drawer-head h2{margin:5px 0 0;font:600 34px var(--serif)}.drawer-block{margin-top:22px}.drawer-block label{display:block;margin-bottom:8px;font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase}.drawer-block textarea{width:100%;min-height:230px;resize:vertical;padding:12px;border:1px solid var(--ink);border-radius:0;background:var(--paper2);font:9px/1.6 var(--mono)}.drawer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.drawer-note{color:var(--muted);font:8px/1.6 var(--mono)}.file-picker{display:block;width:100%;padding:12px;border:1px dashed #888;background:#F8F5ED;font:9px var(--mono)}.state-message{margin:9px 0;color:var(--red);font:9px/1.6 var(--mono)}.report-state{position:fixed;z-index:70;left:50%;top:62px;transform:translateX(-50%);max-width:min(720px,calc(100% - 24px));padding:7px 11px;background:#F8F6EE;border:1px solid var(--red);color:var(--red);font:8px var(--mono);box-shadow:0 6px 18px rgba(0,0,0,.12)}.report-state:empty{display:none}.artifact-dialog{width:min(920px,calc(100% - 28px));max-height:90vh;padding:0;border:1.5px solid var(--ink);background:var(--paper);box-shadow:0 24px 70px rgba(0,0,0,.3)}.artifact-dialog::backdrop{background:rgba(0,0,0,.72)}.artifact-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ink);font:9px var(--mono)}.artifact-body{padding:16px;max-height:calc(90vh - 55px);overflow:auto}.artifact-body img{display:block;max-width:100%;height:auto;margin:auto;border:1px solid var(--ink)}.artifact-body pre{margin:0;padding:15px;background:var(--terminal);color:#EAE7DF;font:9px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.artifact-fallback{padding:22px;background:#E9E3D7;border:1px dashed var(--ink);font:10px/1.7 var(--mono)}
+@media(max-width:900px){.cover-front{padding-left:58px}.cover-main{grid-template-columns:1fr .8fr}.cover-title{font-size:clamp(42px,8vw,72px)}.cover-art-wrap{min-height:200px}.cover-bottom{grid-template-columns:1fr}.board-grid{gap:38px 26px}.station{padding:20px 16px}.station:nth-child(2),.station:nth-child(4){margin-top:65px}}
+@media(max-width:767px){html{scroll-behavior:auto}.command-rail{height:52px;padding:0 10px}.brand{font-size:9px;gap:7px}.brand-sub,.rail-separator,.rail-status{display:none}.rail-button{height:29px;padding:0 7px;font-size:7px}.rail-right{gap:5px}.case-runway{height:auto;min-height:0}.case-sticky{position:relative;top:auto;height:auto;min-height:100svh;padding:80px 12px 45px;overflow:visible}.desk-label{top:62px;left:16px}.desk-corner{display:none}.book-wrap{width:100%;height:auto;min-height:0;perspective:none;filter:drop-shadow(0 15px 20px rgba(0,0,0,.3))}.book-base{position:relative;inset:auto;min-height:0;overflow:visible}.inside-spread{display:none}.book-cover{position:relative;inset:auto;transform:none!important;transform-style:flat}.cover-face{position:relative;inset:auto;backface-visibility:visible}.cover-inside{display:none}.cover-front{padding:28px 18px 22px 35px;min-height:850px}.cover-front:before{width:19px}.cover-front:after{inset:7px}.cover-topline{font-size:7px}.cover-main{display:flex;flex-direction:column;align-items:stretch;gap:8px}.cover-title{font-size:clamp(43px,14vw,65px)}.cover-deck{font-size:9px}.dossier-label{margin-top:15px}.cover-art-wrap{min-height:160px;max-height:185px}.cover-art{max-height:185px}.cover-art-note{font-size:7px;padding:6px;max-width:110px}.issue-box{font-size:7px}.cover-bottom{display:flex;flex-direction:column;align-items:stretch}.cover-metric b{font-size:17px}.cover-metric span{font-size:6px}.cassette{width:100%}.open-cue{position:relative;bottom:auto;left:auto;transform:none;text-align:center;margin:10px auto 0;font-size:7px}.inside-spread{display:none}.sticky-tape{top:58px}.sticky-tape .cassette{gap:6px}.sticky-tape .cassette-head{display:none}.sticky-tape .waveform{width:42px}.board-shell{width:calc(100% - 24px)}.board-intro{grid-template-columns:1fr;gap:12px;margin-bottom:25px}.board-intro h1{font-size:42px}.board-intro p{max-width:100%}.board-stage{padding:10px 0 30px}.board-grid{grid-template-columns:1fr;gap:24px;padding-left:18px}.station,.station:nth-child(1),.station:nth-child(2),.station:nth-child(3),.station:nth-child(4),.station:nth-child(5){grid-column:1;grid-row:auto;width:100%;max-width:none;margin:0;transform:none}.station.active{transform:translateX(2px);scale:1.005}.station-pin{left:-28px;top:20px;width:20px;height:20px}.thread-svg{left:0;width:100%;}.diagnosis-grid{grid-template-columns:1fr}.diagnosis-grid>div:nth-child(odd){border-right:0}.board-dock{bottom:8px;margin-top:20px}.dock-inner{max-width:calc(100vw - 12px);justify-content:center;gap:3px;padding:5px}.dock-inner button{font-size:7px;padding:8px 7px}.dock-arrow{font-size:8px}.closing{grid-template-columns:1fr}.closing h2{font-size:44px}.page-footer{flex-direction:column}.report-state{top:58px}.case-drawer{padding:18px}.sticky-tape.visible{max-width:calc(100vw - 10px)}.sticky-tape .cassette{max-width:calc(100vw - 10px)}.browser-body{min-height:145px;padding:12px}.mock-overlay{width:49%;right:5%;font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.book-cover{transform:none!important}.case-runway{height:auto}.case-sticky{position:relative;height:auto;min-height:100svh}}
+</style>
+</head>
+<body>
+<header class="command-rail" id="commandRail">
+  <div class="brand"><span class="brand-mark">W</span><span>WebMedic</span><span class="brand-sub">/ THE NIGHT SHIFT CASEBOOK</span></div>
+  <div class="rail-right"><span class="rail-status" id="railStatus">SAMPLE CASE FILE</span><span class="rail-separator"></span><button class="rail-button rail-play" data-play-briefing>▶ BRIEFING</button><button class="rail-button hidden" data-stop-briefing>■ STOP</button><button class="rail-button" id="openDrawer">+ NEW CASE FILE</button></div>
+</header>
+<div class="report-state" id="reportState" role="status" aria-live="polite"></div>
+<div class="sticky-tape" id="stickyTape"><div class="cassette" id="stickyCassette"><span class="cassette-head">FIELD TAPE</span><div class="cassette-body"><div class="waveform" aria-hidden="true">WAVE</div></div><div class="cassette-actions"><button data-play-briefing>▶ PLAY</button><button data-stop-briefing>■ STOP</button></div><span class="sticky-subtitle" id="stickySubtitle" aria-live="polite">Briefing ready.</span></div></div>
+
+<main id="reportMain" hidden>
+<section class="case-runway" id="caseRunway" aria-label="Open the WebMedic casebook">
+ <div class="case-sticky" id="caseSticky">
+  <div class="desk-label">WEBMEDIC EVIDENCE DIVISION · ARCHIVE DESK 01</div>
+  <div class="book-wrap" id="bookWrap">
+   <div class="book-base">
+    <div class="inside-spread">
+      <div class="spread-left"><div class="spread-kicker">The casebook / inside cover</div><h2 class="spread-title">Follow the thread.</h2><p class="spread-note">Five evidence stations. One continuous chain of custody. Every conclusion remains attached to the record that supports it.</p>
+        <svg class="spread-schematic" viewBox="0 0 430 230" aria-label="Red string connecting five evidence pins"><path d="M42 35 C140 8 220 80 370 55 S330 140 205 130 S78 185 350 205" fill="none" stroke="#C83E2B" stroke-width="4" stroke-dasharray="8 5"/><g fill="#C83E2B" stroke="#7A2820" stroke-width="3"><circle cx="42" cy="35" r="9"/><circle cx="370" cy="55" r="9"/><circle cx="205" cy="130" r="9"/><circle cx="350" cy="205" r="9"/><circle cx="350" cy="205" r="9"/></g><g fill="#141414" font-family="IBM Plex Mono,monospace" font-size="11"><text x="20" y="18">01</text><text x="382" y="42">02</text><text x="184" y="112">03</text><text x="362" y="196">04</text><text x="368" y="216">05</text></g></svg>
+      </div>
+      <div class="spread-right"><div><div class="spread-kicker">Evidence handling / protocol</div><div class="spread-index"><a href="#station-1" data-jump="1"><b>01</b> Discovery <span>↗</span></a><a href="#station-2" data-jump="2"><b>02</b> Investigation <span>↗</span></a><a href="#station-3" data-jump="3"><b>03</b> Repair <span>↗</span></a><a href="#station-4" data-jump="4"><b>04</b> Verification <span>↗</span></a><a href="#station-5" data-jump="5"><b>05</b> Handover <span>↗</span></a></div></div><div class="spread-seal">EVIDENCE FIRST</div></div>
+    </div>
+   </div>
+   <div class="book-cover" id="bookCover">
+    <div class="cover-face cover-front">
+      <div class="cover-topline"><span>WEBMEDIC / FIELD NOTES</span><span>CONFIDENTIAL · MORNING EDITION</span></div><div class="foil-rule"></div>
+      <div class="cover-main">
+       <div>
+        <div class="eyebrow" style="color:var(--foil)">Incident dossier · Case file</div>
+        <h1 class="cover-title">The Night<br>Shift<span>Casebook</span></h1>
+        <p class="cover-deck" id="coverDeck">The agents have gone quiet. The evidence has not. Open the file to see what broke, what changed, and what remains unproven.</p>
+        <div class="dossier-label"><small>Case identification</small><small>Filed / morning edition</small><strong class="case-value" id="coverCaseId">WM-SAMPLE-001</strong><strong id="coverDate">Illustrative sample · 06:42</strong><span class="cover-stamp" id="coverStamp">NEEDS HUMAN REVIEW</span></div>
+       </div>
+       <div class="cover-art-wrap">
+        <div class="issue-box" id="issueBox">ISSUE #001 // OVERNIGHT FIELD REPORT</div>
+        <svg class="cover-art" viewBox="0 0 480 330" role="img" aria-label="WebMedic detective examining a case report">
+          <defs><pattern id="coverDots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#141414" opacity=".22"/></pattern></defs>
+          <path d="M65 264 Q88 236 125 248 L352 248 Q385 251 411 282 L402 303 L74 303Z" fill="#D8D0C1" stroke="#141414" stroke-width="2"/><path d="M95 74 L360 45 L392 220 L122 247Z" fill="#E7E1D4" stroke="#141414" stroke-width="2.5"/><path d="M113 91 L346 66 L369 190 L135 215Z" fill="#F5F2EB" stroke="#141414" stroke-width="1.5"/><path d="M113 91 L346 66 L351 92 L117 117Z" fill="#141414"/><circle cx="129" cy="103" r="3" fill="#E5B93C"/><circle cx="140" cy="102" r="3" fill="#C83E2B"/><circle cx="151" cy="101" r="3" fill="#1E7E52"/><g><path d="M176 150 L248 141 M174 165 L304 151 M174 180 L274 168" stroke="#A9A295" stroke-width="5" stroke-linecap="round"/><rect x="175" y="190" width="75" height="10" fill="#E5B93C" stroke="#141414" stroke-width="1.3"/><path d="M265 188 l13 12 23 -30" fill="none" stroke="#1E7E52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M70 274 Q75 218 130 207 L167 213 L190 268Z" fill="#252622" stroke="#141414" stroke-width="2.5"/><path d="M102 213 Q110 154 169 149 Q218 149 229 201 L214 267 L119 267Z" fill="#D7CBB4" stroke="#141414" stroke-width="2.5"/><path d="M116 187 Q123 125 173 124 Q224 128 224 185 L205 211 L131 211Z" fill="#E5B93C" stroke="#141414" stroke-width="2.5"/><path d="M128 179 Q150 151 202 164 L211 190 Q177 210 133 197Z" fill="#F5F2EB" stroke="#141414" stroke-width="2"/><circle cx="157" cy="183" r="6" fill="#141414"/><circle cx="190" cy="180" r="6" fill="#141414"/><path d="M164 202 Q179 209 192 198" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"/><path d="M124 136 Q136 91 184 94 Q223 100 232 139 L216 151 Q178 131 139 155Z" fill="#252622" stroke="#141414" stroke-width="2.5"/><path d="M151 139 L206 133" stroke="#141414" stroke-width="5"/><path d="M221 220 Q259 201 281 224 L296 267 L227 280Z" fill="#D7CBB4" stroke="#141414" stroke-width="2.5"/><circle cx="291" cy="216" r="34" fill="none" stroke="#141414" stroke-width="7"/><circle cx="291" cy="216" r="23" fill="none" stroke="#E5B93C" stroke-width="4"/><path d="M316 241 L342 267" stroke="#141414" stroke-width="9" stroke-linecap="round"/><path d="M330 95 l9 -17 9 17 18 3 -13 12 3 18 -17 -9 -16 9 3 -18 -13 -12Z" fill="#C83E2B" stroke="#141414" stroke-width="1.5"/><path d="M38 46 Q52 28 69 42 Q87 59 65 72 L49 83 L50 68 Q25 71 38 46Z" fill="#F5F2EB" stroke="#141414" stroke-width="1.5"/><text x="43" y="57" font-family="monospace" font-size="9" font-weight="bold" fill="#141414">BUG?</text><path d="M368 260 l20 -9 8 17 -20 9Z" fill="#1E7E52" stroke="#141414" stroke-width="1.5"/><path d="M374 260 l6 6 10 -13" fill="none" stroke="#F5F2EB" stroke-width="2.5"/><rect x="24" y="285" width="432" height="18" fill="url(#coverDots)" opacity=".7"/>
+        </svg>
+        <div class="cover-art-note">FIELD NOTE<br>Every claim needs<br>a trail of evidence.</div>
+       </div>
+      </div>
+      <div class="cover-bottom">
+       <div><div class="cover-metrics" id="coverMetrics"></div><div class="cover-footer"><span>ARCHIVE / NIGHT SHIFT</span><span>ONE CASE · FIVE EXHIBITS</span></div></div>
+       <div class="cassette" id="coverCassette"><div class="cassette-head"><span>FIELD TAPE // 15s VOICE BRIEFING</span><span>WM–01</span></div><div class="cassette-body"><div class="cassette-reel"></div><div class="waveform" aria-hidden="true">WAVE</div></div><div class="cassette-actions"><button data-play-briefing>▶ PLAY BRIEFING</button><button data-stop-briefing>■ STOP</button></div><div class="cassette-subtitle" id="subtitleTicker" aria-live="polite">Press play for the overnight briefing.</div></div>
+      </div>
+    </div>
+    <div class="cover-face cover-inside"><div class="inside-mark">WEBMEDIC / EVIDENCE DIVISION<br><br>DO NOT ACCEPT A CLAIM<br>WITHOUT ITS EXHIBIT<br><br>EST. NIGHT SHIFT</div></div>
+   </div>
+  </div>
+  <div class="open-cue">SCROLL TO OPEN THE CASEBOOK <span>↓</span></div>
+  <div class="desk-corner">ARCHIVAL RECORD · KEEP THE THREAD INTACT</div>
+ </div>
+</section>
+
+<section class="board-section" id="evidenceBoard" aria-labelledby="boardHeading">
+ <div class="board-shell">
+  <div class="board-intro"><div><div class="eyebrow kicker">Act II / The evidence trail · five stations</div><h1 id="boardHeading">A case in five exhibits.</h1></div><p>Follow the red thread. Each station carries the original report evidence: browser observation, investigation trace, candidate diff, computed verification, and the human handover.</p></div>
+  <div class="board-caption"><span>WEBMEDIC / FORENSIC BOARD</span><strong id="boardCaseLabel">CASE WM-SAMPLE-001</strong><span id="boardVerdictLabel">NEEDS HUMAN REVIEW</span></div>
+  <div class="board-stage" id="boardStage">
+   <svg class="thread-svg" id="threadSvg" aria-hidden="true" preserveAspectRatio="none"><path class="thread-path" id="threadPath" d=""/><g id="threadNodes"></g></svg>
+   <div class="board-grid" id="boardGrid"></div>
+  </div>
+  <nav class="board-dock" aria-label="Casebook chapter navigation"><div class="dock-inner"><button data-jump="0">COVER</button><span class="dock-arrow">→</span><button data-jump="1">01 / DISCOVERY</button><span class="dock-arrow">→</span><button data-jump="2">02 / INVESTIGATION</button><span class="dock-arrow">→</span><button data-jump="3">03 / REPAIR</button><span class="dock-arrow">→</span><button data-jump="4">04 / VERDICT</button><span class="dock-arrow">→</span><button data-jump="5">05 / HANDOVER</button></div></nav>
+  <section class="closing"><div><div class="eyebrow" id="closingKicker">END OF REPORT / WM-SAMPLE-001</div><h2 id="closingTitle">Good work is proven. Not declared.</h2></div><p id="closingNote">This report reflects only the evidence supplied in the case file.</p></section>
+  <footer class="page-footer"><span>WEBMEDIC / MORNING FIELD NOTES</span><span id="footerNote">Evidence over assumptions · Sample report</span></footer>
+ </div>
+</section>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="case-drawer" id="reportDrawer" aria-hidden="true" aria-label="New case file drawer">
+ <div class="drawer-head"><div><div class="eyebrow">WebMedic / Report desk</div><h2>New case file</h2></div><button class="tool-button" id="closeDrawer">CLOSE ×</button></div>
+ <div class="drawer-block"><label for="jsonEditor">Paste / edit reportData JSON</label><textarea id="jsonEditor" spellcheck="false" aria-describedby="schemaHelp"></textarea><p class="drawer-note" id="schemaHelp">Contract v1 · exactly five ordered chapters · evidence types: screenshot, terminal_and_quote, code_diff, verdict_stamp, checklist.</p><div class="drawer-actions"><button class="rail-button primary" id="renderJson">RENDER CASE FILE</button><button class="tool-button" id="copyJson">COPY CURRENT JSON</button></div></div>
+ <div class="drawer-block"><label>Load sample case</label><div class="drawer-actions"><button class="tool-button" id="loadPartial">SAMPLE 001 · PARTIAL VERIFICATION</button><button class="tool-button" id="loadNoRepair">SAMPLE 002 · NO REPAIR</button></div></div>
+ <div class="drawer-block"><label for="jsonFile">Load a reportData JSON file</label><input class="file-picker" type="file" id="jsonFile" accept=".json,application/json"><p class="drawer-note">The file is parsed and validated against the current version-1 report contract before rendering.</p></div>
+ <div class="drawer-block"><label for="rawNotes">Paste raw night-shift notes (creates an unverified draft)</label><textarea id="rawNotes" style="min-height:120px" placeholder="Paste logs or handover notes…"></textarea><div class="drawer-actions"><button class="tool-button" id="parseNotes">CREATE UNVERIFIED DRAFT</button></div></div>
+ <p class="state-message" id="drawerStatus" role="status"></p>
+</aside>
+<dialog class="artifact-dialog" id="artifactDialog"><div class="artifact-head"><span id="artifactTitle">EVIDENCE ARTIFACT</span><button class="tool-button" id="closeArtifact">CLOSE ×</button></div><div class="artifact-body" id="artifactBody"></div></dialog>
+
+<script>
+'use strict';
+const sampleReport001 = {
+  version: 1,
+  runId: "sample-run-001",
+  source: "sample",
+  meta: {
+    caseId: "WM-SAMPLE-001",
+    timestamp: "Illustrative sample · 06:42",
+    headline: "THE NIGHT SHIFT IS OVER.",
+    headlineAccent: "Your agents",
+    headlineTail: " found something.",
+    subheadline: "One checkout obstruction was isolated. A candidate diff was recorded. Five of six verification checks passed; one still needs a human decision.",
+    metrics: [
+      { value: "01", label: "Bug isolated", detail: "Checkout obstruction · mobile" },
+      { value: "00", label: "Fixes verified", detail: "One check remains unresolved" },
+      { value: "02", label: "Items for handover", detail: "Review failed check · inspect candidate" },
+    ],
+  },
+  chapters: [
+    {
+      id: "01", badgeLabel: "EXHIBIT A / DISCOVERY", statusPill: "Baseline failed",
+      headline: "The checkout control could not receive the tap.",
+      plainSummary: "The sample Scout trace records the checkout target and a hit-test failure at the mobile viewport. This is illustrative data, not a live target result.",
+      sceneKey: "discovery",
+      evidence: {
+        type: "screenshot", label: "Exhibit A / Browser reconstruction", viewport: "390 × 844",
+        url: "sample.local / cart", annotation: "The support panel overlaps the checkout action.",
+        caption: "Illustrative reconstruction · no real screenshot artifact attached",
+      },
+    },
+    {
+      id: "02", badgeLabel: "FIELD NOTES / INVESTIGATION", statusPill: "Diagnosis recorded",
+      headline: "The button exists. Its hit area is obstructed.",
+      plainSummary: "The diagnosis points to an overlay collision at a narrow viewport, rather than a missing checkout control.",
+      sceneKey: "investigation",
+      evidence: {
+        type: "terminal_and_quote",
+        quote: "The button is present in the DOM. The support panel is covering the hit area at this viewport.",
+        speaker: "Scout / sample diagnosis",
+        diagnosis: {
+          target: "#checkout", viewport: "390 × 844",
+          finding: "The checkout action is present but cannot reliably receive the centre tap.",
+          suspectedCause: "The support widget overlaps the checkout target.",
+          recommendedAction: "Inspect mobile support-widget positioning and checkout spacing.",
+          confidence: "Medium",
+          confidenceBasis: "Illustrative hit-test result and overlap observation in the sample trace.",
+        },
+        logLabel: "scout-trace.log",
+        logLines: [
+          "[00:12:08.114] RUN_STARTED target=sample.local",
+          "[00:12:08.621] ROUTE_LOADED /cart",
+          "[00:12:08.633] SELECTOR_FOUND #checkout",
+          "[00:12:08.640] ELEMENT_VISIBLE true",
+          "[00:12:08.652] HIT_TEST_FAILED point=(184,792)",
+          "[00:12:08.654] BLOCKING_ELEMENT .support-widget__panel",
+          "[00:12:08.661] DIAGNOSIS INTERACTION_OBSTRUCTED",
+          "[00:12:08.665] BASELINE_RESULT FAILED",
+        ],
+        fullLogLines: [
+          "[00:12:08.114] RUN_STARTED target=sample.local",
+          "[00:12:08.621] ROUTE_LOADED /cart",
+          "[00:12:08.633] SELECTOR_FOUND #checkout",
+          "[00:12:08.640] ELEMENT_VISIBLE true",
+          "[00:12:08.652] HIT_TEST_FAILED point=(184,792)",
+          "[00:12:08.654] BLOCKING_ELEMENT .support-widget__panel",
+          "[00:12:08.661] DIAGNOSIS INTERACTION_OBSTRUCTED",
+          "[00:12:08.665] BASELINE_RESULT FAILED",
+          "[00:12:08.701] SCREENSHOT_CAPTURED viewport=390x844",
+          "[00:12:08.718] ISSUE_PERSISTED id=UX-SAMPLE-001",
+        ],
+      },
+    },
+    {
+      id: "03", badgeLabel: "CHANGE RECORD / REPAIR", statusPill: "Candidate applied · sample",
+      headline: "A narrow layout patch was proposed.",
+      plainSummary: "The sample repair record includes a candidate diff and an explanation. The diff is illustrative and does not represent a change to the target repository.",
+      sceneKey: "repair", repairAttempted: true,
+      evidence: {
+        type: "code_diff", attempted: true, applied: true,
+        candidateSha: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+        file: "src/styles.css", linesAdded: 3, linesRemoved: 2,
+        diff: "diff --git a/src/styles.css b/src/styles.css\nindex 73f81c2..8a2902d 100644\n--- a/src/styles.css\n+++ b/src/styles.css\n@@ -41,2 +41,3 @@\n .support-widget {\n-  right: 0;\n+  right: 16px;\n+  max-width: calc(100vw - 32px);\n }\n@@ -58,1 +59,1 @@\n-  bottom: 0;\n+  bottom: 16px;",
+        explanation: "Illustrative repair note: constrain the support panel within the mobile viewport and avoid placing it directly over the checkout hit area. Verify the measured layout before merging.",
+      },
+    },
+    {
+      id: "04", badgeLabel: "TEST REPORT / VERDICT", statusPill: "Needs human review",
+      headline: "Five checks passed. One test did not.",
+      plainSummary: "The sample verification record includes the six required check names, with five passes and one non-critical test failure. The report must not mark this candidate as fully verified.",
+      sceneKey: "verdict",
+      evidence: {
+        type: "verdict_stamp", verificationRunId: "sample-verification-001",
+        candidateSha: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", gate: "pass", skipped: false,
+        checks: [
+          { name: "mobile-checkout", result: "pass", critical: true, evidence: [] },
+          { name: "mobile-chat", result: "pass", critical: true, evidence: [] },
+          { name: "desktop-checkout", result: "pass", critical: true, evidence: [] },
+          { name: "desktop-chat", result: "pass", critical: true, evidence: [] },
+          { name: "build", result: "pass", critical: true, evidence: [] },
+          { name: "tests", result: "fail", critical: false, detail: "Illustrative non-critical test timeout. Inspect the attached test log in a live report.", evidence: [] },
+        ],
+        footnote: "Illustrative sample: 5/6 checks passed. The non-critical failure still requires review.",
+      },
+    },
+    {
+      id: "05", badgeLabel: "MORNING FILE / HANDOVER", statusPill: "Human review required",
+      headline: "One edge case remains on your desk.",
+      plainSummary: "The checklist distinguishes the sample diagnosis from the unresolved test-suite check and anything not established by this run.",
+      sceneKey: "handover",
+      evidence: {
+        type: "checklist",
+        completed: [
+          { id: "c1", title: "Mobile checkout obstruction reproduced.", note: "Recorded in the sample baseline trace.", chapterId: "01", priority: "RECORDED" },
+        ],
+        needsAttention: [
+          { id: "a1", title: "Review the failed test-suite check.", note: "One of six sample verification checks failed.", chapterId: "04", priority: "REVIEW" },
+          { id: "a2", title: "Inspect the sample candidate before merge.", note: "The sample diff is illustrative, not a live repository change.", chapterId: "03", priority: "REVIEW" },
+        ],
+        notEstablished: [
+          { id: "n1", title: "Production behaviour is not established.", note: "No production run or real Night Shift result is represented here.", chapterId: "04" },
+        ],
+      },
+    },
+  ],
+  closing: {
+    kicker: "End of report / WM-SAMPLE-001",
+    headline: "Good work is proven. Not declared.",
+    note: "Sample case #001 · 5/6 checks passed · NEEDS HUMAN REVIEW · not a live run.",
+  },
+};
+const sampleReport002 = {
+  version: 1,
+  runId: "sample-run-002",
+  source: "sample",
+  meta: {
+    caseId: "WM-SAMPLE-002",
+    timestamp: "Illustrative sample · 07:18",
+    headline: "THE NIGHT SHIFT IS OVER.",
+    headlineAccent: "One repair",
+    headlineTail: " never materialised.",
+    subheadline: "The bug was isolated. No repair candidate was completed. The original failure remains open and post-repair verification was not run.",
+    metrics: [
+      { value: "01", label: "Bug isolated", detail: "Checkout obstruction · mobile" },
+      { value: "00", label: "Fixes verified", detail: "No candidate was produced" },
+      { value: "03", label: "Items for handover", detail: "Investigate · repair · retest" },
+    ],
+  },
+  chapters: [
+    {
+      id: "01", badgeLabel: "EXHIBIT A / DISCOVERY", statusPill: "Baseline failed",
+      headline: "The checkout control could not be reached.",
+      plainSummary: "The illustrative Scout record identifies a mobile checkout obstruction. No screenshot artifact is attached to this sample.",
+      sceneKey: "discovery",
+      evidence: { type: "screenshot", label: "Exhibit A / Browser reconstruction", viewport: "390 × 844", url: "sample.local / cart", annotation: "The support panel overlaps the checkout action.", caption: "Illustrative reconstruction · no screenshot artifact attached" },
+    },
+    {
+      id: "02", badgeLabel: "FIELD NOTES / INVESTIGATION", statusPill: "Diagnosis recorded",
+      headline: "The support panel occupies the checkout hit area.",
+      plainSummary: "The sample diagnosis identifies an overlay collision and recommends inspecting the mobile support-widget layout.",
+      sceneKey: "investigation",
+      evidence: {
+        type: "terminal_and_quote", quote: "The observed obstruction is real in this sample, but there is no repair output to inspect.", speaker: "Scout / sample note",
+        diagnosis: { target: "#checkout", viewport: "390 × 844", finding: "Hit test is intercepted by the support panel.", suspectedCause: "Overlapping support-widget positioning.", recommendedAction: "Inspect the mobile widget position and checkout spacing.", confidence: "Medium", confidenceBasis: "Illustrative sample trace." },
+        logLabel: "scout-trace.log", logLines: [
+          "[00:17:01.114] RUN_STARTED target=sample.local",
+          "[00:17:01.621] ROUTE_LOADED /cart",
+          "[00:17:01.633] SELECTOR_FOUND #checkout",
+          "[00:17:01.652] HIT_TEST_FAILED",
+          "[00:17:01.654] BLOCKING_ELEMENT .support-widget__panel",
+          "[00:17:01.661] DIAGNOSIS INTERACTION_OBSTRUCTED",
+        ],
+      },
+    },
+    {
+      id: "03", badgeLabel: "CHANGE RECORD / REPAIR", statusPill: "No repair completed",
+      headline: "The investigation ended without a repair candidate.",
+      plainSummary: "No candidate diff or changed file was recorded. The report does not infer a code change from the diagnosis.",
+      sceneKey: "repair", repairAttempted: false,
+      evidence: { type: "code_diff", attempted: false, applied: false, explanation: "No repair output was supplied." },
+    },
+    {
+      id: "04", badgeLabel: "TEST REPORT / VERDICT", statusPill: "Not verified",
+      headline: "No candidate. No post-repair retest.",
+      plainSummary: "Because no repair candidate was produced, the post-repair verification step was skipped. This case cannot receive a passing repair verdict.",
+      sceneKey: "verdict",
+      evidence: { type: "verdict_stamp", verificationRunId: "sample-verification-002", gate: "unknown", skipped: true, checks: [], footnote: "No post-repair verification was run." },
+    },
+    {
+      id: "05", badgeLabel: "MORNING FILE / HANDOVER", statusPill: "Three actions remain",
+      headline: "The case stays open for a human.",
+      plainSummary: "The developer has the diagnosis, but must arrange a candidate repair and a fresh verification run.",
+      sceneKey: "handover",
+      evidence: {
+        type: "checklist", completed: [],
+        needsAttention: [
+          { id: "a1", title: "Investigate the checkout overlay collision.", note: "The original mobile issue remains open.", chapterId: "01", priority: "PRIORITY 01" },
+          { id: "a2", title: "Produce a repair candidate.", note: "No patch was generated during this sample run.", chapterId: "03", priority: "PRIORITY 02" },
+          { id: "a3", title: "Run independent verification.", note: "Retest the exact candidate after a repair is available.", chapterId: "04", priority: "PRIORITY 03" },
+        ],
+        notEstablished: [
+          { id: "n1", title: "Repair outcome is not established.", note: "There is no diff, candidate SHA or post-repair test evidence.", chapterId: "03" },
+        ],
+      },
+    },
+  ],
+  closing: {
+    kicker: "End of report / WM-SAMPLE-002",
+    headline: "An honest unresolved case is still a useful report.",
+    note: "Sample case #002 · no repair completed · NOT VERIFIED · not a live run.",
+  },
+};
+const REQUIRED_CHECKS = ['mobile-checkout','mobile-chat','desktop-checkout','desktop-chat','build','tests'];
+const expectedEvidenceTypes = ['screenshot','terminal_and_quote','code_diff','verdict_stamp','checklist'];
+let currentReport = null;
+let currentRunId = '';
+let currentVerdictValue = 'NOT VERIFIED';
+let activeChapter = 0;
+let chapterObserver = null;
+let speechQueue = [];
+let audioActive = false;
+let boardResizeObserver = null;
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const clone = value => JSON.parse(JSON.stringify(value));
+const safePath = artifact => {
+  if (!artifact || typeof artifact.path !== 'string' || !artifact.path.trim()) return '';
+  const path = artifact.path.replace(/\\/g,'/');
+  if (path.startsWith('/') || /^[a-z]:/i.test(path) || path.split('/').includes('..')) return '';
+  return path;
+};
+function validateReportData(data){
+  if(!data || typeof data!=='object') throw new Error('reportData must be an object.');
+  if(data.version!==1) throw new Error('Unsupported reportData version. Expected version: 1.');
+  if(typeof data.runId!=='string'||!data.runId.trim()) throw new Error('reportData.runId is required.');
+  if(!['live','sample'].includes(data.source)) throw new Error('reportData.source must be live or sample.');
+  const m=data.meta;
+  if(!m||typeof m!=='object'||!['caseId','timestamp','headline','subheadline'].every(k=>typeof m[k]==='string'&&m[k].length)) throw new Error('reportData.meta is incomplete.');
+  if(!Array.isArray(m.metrics)||m.metrics.length!==3||m.metrics.some(x=>!x||!['value','label','detail'].every(k=>typeof x[k]==='string'&&x[k].length))) throw new Error('meta.metrics must contain exactly three complete metric objects.');
+  if(!Array.isArray(data.chapters)||data.chapters.length!==5) throw new Error('reportData.chapters must contain exactly five chapters.');
+  data.chapters.forEach((ch,i)=>{
+    const id=String(i+1).padStart(2,'0');
+    if(!ch||ch.id!==id) throw new Error('Expected chapter '+id+' in position '+(i+1)+'.');
+    if(!['badgeLabel','statusPill','headline','plainSummary'].every(k=>typeof ch[k]==='string'&&ch[k].length)) throw new Error('Chapter '+id+' is missing required copy.');
+    if(!ch.evidence||ch.evidence.type!==expectedEvidenceTypes[i]) throw new Error('Chapter '+id+' must use '+expectedEvidenceTypes[i]+' evidence.');
+    if(ch.id==='01'&&typeof ch.evidence.label!=='string') throw new Error('Chapter 01 screenshot evidence needs a label.');
+    if(ch.id==='02'&&(!ch.evidence.diagnosis||!Array.isArray(ch.evidence.logLines))) throw new Error('Chapter 02 needs diagnosis and logLines.');
+    if(ch.id==='03'&&(!('attempted' in ch.evidence)||!('applied' in ch.evidence))) throw new Error('Chapter 03 needs attempted and applied booleans.');
+    if(ch.id==='04'&&!Array.isArray(ch.evidence.checks)) throw new Error('Chapter 04 needs a checks array.');
+    if(ch.id==='05'&&!['completed','needsAttention','notEstablished'].every(k=>Array.isArray(ch.evidence[k]))) throw new Error('Chapter 05 needs completed, needsAttention and notEstablished arrays.');
+  });
+  return data;
+}
+function deriveSingleVerdict(repair,verification){
+  if(!repair||!repair.attempted||!String(repair.diff||'').trim()||!repair.candidateSha||!repair.applied) return 'NOT VERIFIED';
+  if(!verification||verification.skipped||!verification.checks?.length||!verification.candidateSha) return 'NOT VERIFIED';
+  if(verification.candidateSha!==repair.candidateSha) return 'NOT VERIFIED';
+  const failed=verification.checks.filter(c=>c.result==='fail');
+  if(verification.gate==='fail'||failed.some(c=>c.critical===true)) return 'FAILED';
+  const names=new Set(verification.checks.map(c=>String(c.name).toLowerCase()));
+  const requiredPresent=REQUIRED_CHECKS.every(name=>names.has(name));
+  const allPassed=verification.checks.every(c=>c.result==='pass');
+  if(requiredPresent&&allPassed&&verification.gate==='pass') return 'VERIFIED';
+  return 'NEEDS HUMAN REVIEW';
+}
+function deriveAggregateVerdict(outcomes){
+  if(!outcomes.length) return 'NOT VERIFIED';
+  const verdicts=outcomes.map(o=>{
+    const repair={...o.repair,diff:o.repair.diffPresent?'present':''};
+    const v=deriveSingleVerdict(repair,o.verification);
+    return o.blocked&&v==='VERIFIED'?'NEEDS HUMAN REVIEW':v;
+  });
+  if(verdicts.includes('FAILED')) return 'FAILED';
+  if(verdicts.every(v=>v==='VERIFIED')) return 'VERIFIED';
+  if(verdicts.every(v=>v==='NOT VERIFIED')) return 'NOT VERIFIED';
+  return 'NEEDS HUMAN REVIEW';
+}
+function getVerdict(data){
+  const repair=data.chapters[2].evidence, verification=data.chapters[3].evidence;
+  if(repair.type!=='code_diff'||verification.type!=='verdict_stamp') return 'NOT VERIFIED';
+  if(verification.issueOutcomes?.length) return deriveAggregateVerdict(verification.issueOutcomes);
+  return deriveSingleVerdict({attempted:repair.attempted,applied:repair.applied,candidateSha:repair.candidateSha,diff:repair.diff||''},{candidateSha:verification.candidateSha,gate:verification.gate,skipped:verification.skipped===true,checks:verification.checks});
+}
+function tone(verdict){return verdict==='VERIFIED'?'verified':verdict==='FAILED'?'failed':verdict==='NEEDS HUMAN REVIEW'?'review':'unverified';}
+function countChecks(data){const checks=data.chapters[3].evidence.checks||[];return {total:checks.length,passed:checks.filter(c=>c.result==='pass').length,failed:checks.filter(c=>c.result==='fail').length,unknown:checks.filter(c=>c.result==='unknown').length};}
+function renderCover(data,verdict){
+  $('coverCaseId').textContent=data.meta.caseId;
+  $('coverDate').textContent=data.meta.timestamp;
+  $('coverStamp').textContent=verdict;
+  $('coverStamp').className='cover-stamp '+(verdict==='VERIFIED'?'verified':verdict==='FAILED'?'failed':'');
+  $('coverDeck').textContent=data.meta.subheadline;
+  $('issueBox').textContent='ISSUE #'+String(data.runId).replace(/[^0-9]/g,'').slice(-3).padStart(3,'0')+' // OVERNIGHT FIELD REPORT';
+  $('coverMetrics').innerHTML=data.meta.metrics.map((m,i)=>`<div class="cover-metric"><b>${esc(m.value)}</b><span>${esc(m.label)}<br>${esc(m.detail)}</span></div>`).join('');
+  $('railStatus').textContent=data.source==='sample'?'FIXTURE / NOT A LIVE RUN':'PERSISTED LIVE CASE';
+  $('railStatus').classList.toggle('live',data.source==='live');
+  $('boardCaseLabel').textContent='CASE '+data.meta.caseId;
+  $('boardVerdictLabel').textContent=verdict;
+}
+function renderLogLine(line){const cls=/fail|error|obstruct|blocked|timeout/i.test(line)?'bad':/pass|success|verified/i.test(line)?'good':'dim';return `<span class="log-line ${cls}">${esc(line)}</span>`;}
+function renderScreenshot(e){
+  const art=safePath(e.artifact);
+  const related=(e.relatedArtifacts||[]).map(a=>safePath(a)?`<button class="tool-button" data-artifact="${esc(safePath(a))}" data-kind="image">VIEW ${esc(a.label||'RELATED SCREENSHOT')}</button>`:'').join('');
+  return `<figure class="exhibit"><div class="exhibit-label"><span>${esc(e.label)}</span><span>${esc(e.viewport||'Viewport not recorded')}</span></div><div class="browser-reconstruction"><div class="browser-bar"><i class="browser-dot"></i><i class="browser-dot"></i><i class="browser-dot"></i><span class="browser-url">${esc(e.url||'Route not recorded')}</span></div><div class="browser-body"><div><div class="mock-heading"></div><div class="mock-line"></div><div class="mock-line short"></div><div class="mock-line"></div><span class="mock-cta">INTERACTION TARGET</span></div><div class="mock-side"><div class="mock-line"></div><div class="mock-line short"></div><div class="mock-line"></div></div><div class="mock-overlay"><b>OVERLAY / RECONSTRUCTION</b>${esc(e.annotation||'No annotation supplied.')}</div><div class="red-mark"></div></div></div><figcaption class="caption-note">${esc(e.caption||'Browser reconstruction')} · Reconstruction is not the original screenshot.</figcaption><div class="evidence-actions">${art?`<button class="tool-button" data-artifact="${esc(art)}" data-kind="image">VIEW ORIGINAL SCREENSHOT ↗</button>`:`<span class="artifact-missing">No original screenshot artifact attached. This exhibit is a labelled reconstruction.</span>`}${related}</div></figure>`;
+}
+function renderDiagnosis(d){const fields=[['Target',d.target],['Viewport',d.viewport],['Finding',d.finding],['Suspected cause',d.suspectedCause],['Recommended action',d.recommendedAction],['Confidence',d.confidence],['Confidence basis',d.confidenceBasis]];return `<dl class="diagnosis-grid">${fields.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v||'Not supplied by agent')}</dd></div>`).join('')}</dl>`;}
+function renderTerminal(e){const full=e.fullLogLines||e.logLines||[];const visible=e.logLines||[];return `${e.quote?`<blockquote class="quote-card">“${esc(e.quote)}”<small>— ${esc(e.speaker||'Recorded agent note')}</small></blockquote>`:`<p class="artifact-missing">No quotation supplied. Structured diagnosis is the source record.</p>`}${renderDiagnosis(e.diagnosis||{})}<div class="terminal-box"><div class="terminal-head"><span>RAW TRACE / DIAGNOSTIC OUTPUT</span><span>${esc(e.logLabel||'run.log')} · ${full.length} lines</span></div><pre>${visible.map(renderLogLine).join('\n')||'No browser trace events were supplied.'}</pre>${full.length>visible.length?`<details class="raw-log"><summary class="tool-button" style="display:inline-flex;margin:0 12px 12px">OPEN FULL TRACE · ${full.length} LINES</summary><pre>${full.map(renderLogLine).join('\n')}</pre></details>`:''}</div>${safePath(e.artifact)?`<div class="evidence-actions"><button class="tool-button" data-artifact="${esc(safePath(e.artifact))}" data-kind="text">VIEW RAW LOG ↗</button></div>`:''}`;}
+function diffLines(diff){return String(diff||'').split(/\r?\n/).map(line=>{const kind=line.startsWith('+++')||line.startsWith('---')?'context':line.startsWith('+')?'add':line.startsWith('-')?'remove':'context';const sign=kind==='add'?'+':kind==='remove'?'−':' ';return `<div class="diff-line ${kind}"><span class="sign">${sign}</span><span>${esc(line)}</span></div>`;}).join('');}
+function renderOneDiff(change,index){return `<details class="change-record" ${index===0?'open':''}><summary>${esc(change.issueId||'CHANGE')} · ${esc(change.file||'file not supplied')} · ${change.applied?'APPLIED':'NOT APPLIED'}</summary><div class="change-body">${change.candidateSha?`<div class="sha-row"><span>CANDIDATE SHA</span><code>${esc(change.candidateSha)}</code><button class="tool-button" data-copy="${esc(change.candidateSha)}">COPY SHA</button></div>`:''}<div class="diff-box" style="margin-top:10px"><div class="diff-head"><span>UNIFIED DIFF</span><span>+${change.linesAdded??'?'} / −${change.linesRemoved??'?'}</span></div><div style="overflow:auto;padding:10px 0">${diffLines(change.diff||'')}</div></div>${change.explanation?`<p class="diff-note">${esc(change.explanation)}</p>`:''}${safePath(change.artifact)?`<button class="tool-button" data-artifact="${esc(safePath(change.artifact))}" data-kind="text">VIEW DIFF ARTIFACT</button>`:''}</div></details>`;}
+function renderRepair(e){
+  if(!e.attempted)return `<div class="diff-box"><div class="diff-head"><span>CHANGE SET / UNAVAILABLE</span><span>NO PATCH</span></div><div class="diff-note" style="margin:0;background:#302D28;color:#F0D98B;border:0"><b>NO REPAIR COMPLETED</b><br>No candidate diff was supplied. No code change can be claimed. The original issue remains unresolved.</div></div>`;
+  if(!String(e.diff||'').trim()&&!e.changes?.length)return `<div class="diff-box"><div class="diff-head"><span>${esc(e.file||'CHANGE SET')}</span><span>DIFF MISSING</span></div><div class="diff-note" style="margin:0;background:#302D28;color:#F0D98B;border:0"><b>REPAIR EVIDENCE INCOMPLETE</b><br>A repair attempt was recorded, but no inspectable candidate diff was supplied.</div></div>`;
+  const hasChanges=Array.isArray(e.changes)&&e.changes.length>0;
+  return `<div class="station-aside"><b>REPAIR STATE</b>${e.applied?'Candidate marked as applied.':'Candidate supplied but not marked as applied.'} ${e.attemptedIssueCount!==undefined?`${e.appliedIssueCount??0} of ${e.attemptedIssueCount} attempted issue(s) applied.`:''}</div>${e.candidateSha?`<div class="sha-row"><span>CANDIDATE SHA</span><code>${esc(e.candidateSha)}</code><button class="tool-button" data-copy="${esc(e.candidateSha)}">COPY SHA</button></div>`:''}${e.diff?`<div class="diff-box" style="margin-top:12px"><div class="diff-head"><span>${esc(e.file||'CHANGE SET')}</span><span>${e.applied?'APPLIED':'NOT APPLIED'}</span></div><div style="overflow:auto;padding:10px 0">${diffLines(e.diff)}</div></div>`:''}${e.explanation?`<p class="diff-note">${esc(e.explanation)}</p>`:''}${hasChanges?`<div style="margin-top:14px"><div class="eyebrow">ISSUE-LEVEL CHANGE RECORDS / ${e.changes.length}</div>${e.changes.map(renderOneDiff).join('')}</div>`:''}${safePath(e.artifact)?`<div class="evidence-actions"><button class="tool-button" data-artifact="${esc(safePath(e.artifact))}" data-kind="text">VIEW DIFF ARTIFACT ↗</button></div>`:''}`;
+}
+function renderCheckEvidence(items){return (items||[]).filter(a=>safePath(a)).map(a=>`<button class="tool-button" data-artifact="${esc(safePath(a))}" data-kind="${/image|png|jpe?g|webp/i.test(a.mimeType||a.path)?'image':'text'}">VIEW ${esc(a.label||a.kind||'CHECK ARTIFACT')}</button>`).join('');}
+function renderVerdict(e,verdict){const checks=e.checks||[],counts={pass:checks.filter(c=>c.result==='pass').length,fail:checks.filter(c=>c.result==='fail').length,unknown:checks.filter(c=>c.result==='unknown').length};const rows=checks.map(c=>`<tr><td>${esc(c.issueId||'—')}</td><td>${esc(c.name)}${c.critical?' <b>· CRITICAL</b>':''}${c.detail?`<small class="check-detail">${esc(c.detail)}</small>`:''}${renderCheckEvidence(c.evidence)}</td><td class="check-result ${esc(c.result)}">${esc(c.result.toUpperCase())}</td></tr>`).join('');return `<div class="verdict-panel"><div class="verdict-head"><strong>VERIFICATION RUN / ${esc(e.verificationRunId||currentReport.runId)}</strong><span class="verdict-stamp ${tone(verdict)}">${esc(verdict)}</span></div><p class="verdict-big">${checks.length?`${counts.pass} / ${checks.length} checks passed.`:'No post-repair checks were run.'}</p><div class="verdict-meta"><span>QUALITY GATE / ${(e.gate||'unknown').toUpperCase()}</span><span>${counts.pass} passed · ${counts.fail} failed · ${counts.unknown} unknown</span></div><table class="check-table"><thead><tr><th>Issue</th><th>Recorded check</th><th>Result</th></tr></thead><tbody>${rows||'<tr><td colspan="3">No verification assertions were recorded.</td></tr>'}</tbody></table><div class="verdict-foot"><span>${checks.length} recorded check(s)</span><span>${esc(e.footnote||'Verdict computed from repair and verification evidence.')}</span></div>${e.candidateSha?`<div class="sha-row"><span>VERIFICATION CANDIDATE</span><code>${esc(e.candidateSha)}</code><button class="tool-button" data-copy="${esc(e.candidateSha)}">COPY SHA</button></div>`:''}${e.issueOutcomes?.length?`<details class="issue-outcome"><summary>OPEN PER-ISSUE VERDICT RECORDS / ${e.issueOutcomes.length}</summary><pre>${esc(JSON.stringify(e.issueOutcomes,null,2))}</pre></details>`:''}</div>`;}
+function renderTaskGroup(title,items,kind,marker){return `<section class="handover-group ${kind}"><h3><span>${marker} ${title}</span><span>${items.length}</span></h3>${items.length?`<ul class="handover-list">${items.map(item=>`<li><div><strong>${esc(item.title)}</strong>${item.note?`<small>${esc(item.note)}</small>`:''}</div>${item.priority?`<span class="task-priority">${esc(item.priority)}</span>`:''}${item.chapterId?`<a class="jump-link" href="#station-${Number(item.chapterId)}" data-jump="${Number(item.chapterId)}" aria-label="Jump to related evidence">↗</a>`:''}</li>`).join('')}</ul>`:'<p class="artifact-missing">No items recorded.</p>'}</section>`;}
+function renderHandover(e){return `<div class="handover-box">${renderTaskGroup('Completed',e.completed,'completed','✓')}${renderTaskGroup('Needs attention',e.needsAttention,'needs-attention','!')}${renderTaskGroup('Not established',e.notEstablished,'not-established','—')}<div class="action-row"><button class="tool-button" data-copy-handover>COPY HANDOVER SUMMARY</button><button class="tool-button" data-copy-case>COPY CASE REFERENCE</button><span class="copy-status" id="copyStatus" role="status"></span></div></div>`;}
+function renderEvidence(chapter,verdict){const e=chapter.evidence;switch(e.type){case'screenshot':return renderScreenshot(e);case'terminal_and_quote':return renderTerminal(e);case'code_diff':return renderRepair(e);case'verdict_stamp':return renderVerdict(e,verdict);case'checklist':return renderHandover(e);default:return '<p class="artifact-missing">No evidence block was supplied.</p>';}}
+function dynamicChapterCopy(chapter,verdict){let status=chapter.statusPill,headline=chapter.headline,summary=chapter.plainSummary;if(chapter.id==='03'){const e=chapter.evidence;if(!e.attempted){status='NO REPAIR COMPLETED';headline='The investigation ended without a repair candidate.';summary='No code was changed. The original issue remains unresolved.';}else if(!String(e.diff||'').trim()&&!e.changes?.length){status='REPAIR DIFF UNAVAILABLE';headline='A repair attempt was recorded, but its diff is missing.';summary='The changed code cannot be inspected, so the report cannot establish that the repair was applied.';}else if((e.attemptedIssueCount??e.issueCount??1)<(e.issueCount??1)){status='PARTIAL REPAIR COVERAGE';headline='Not every discovered issue received a repair attempt.';summary=`${e.attemptedIssueCount??0} of ${e.issueCount??'unknown'} issues have a recorded repair attempt.`;}else if((e.appliedIssueCount??(e.applied?1:0))<(e.attemptedIssueCount??1)){status='CANDIDATE NOT APPLIED';}else status='CANDIDATE APPLIED';}if(chapter.id==='04'){const c=countChecks(currentReport);status=verdict;if(verdict==='VERIFIED'){headline='The applied candidate passed every required check.';summary=`${c.passed} / ${c.total} recorded checks passed. The exact applied candidate SHA matches the verification result and the final gate passed.`;}else if(verdict==='FAILED'){headline='A critical verification check or final quality gate failed.';summary=`${c.passed} / ${c.total} recorded checks passed. The candidate cannot be accepted.`;}else if(verdict==='NEEDS HUMAN REVIEW'){headline='The evidence is incomplete or a check remains unresolved.';summary=`${c.passed} / ${c.total} recorded checks passed. This candidate is not fully verified and needs human review.`;}else{headline='No repair can be reported as verified.';summary=c.total?`${c.passed} / ${c.total} checks passed, but no matching applied candidate is established.`:'Verification was skipped or no post-repair checks were recorded.';}}return {status,headline,summary};}
+function renderChapter(chapter,verdict){const n=Number(chapter.id),copy=dynamicChapterCopy(chapter,verdict);return `<article class="station" id="station-${n}" data-chapter="${n}"><span class="station-pin" aria-hidden="true"></span><div class="station-meta"><div class="station-number"><b>0${n}</b> / ${esc(chapter.badgeLabel)}</div><span class="station-status">${esc(copy.status)}</span></div><h2>${esc(copy.headline)}</h2><p class="station-summary">${esc(copy.summary)}</p>${n===1?`<aside class="station-aside"><b>EXHIBIT NOTE</b>${esc(chapter.evidence.caption||'The record is shown with its source annotation.')}</aside>`:''}${n===2&&chapter.evidence.diagnosis?.finding?`<aside class="station-aside"><b>SCOUT FINDING</b>${esc(chapter.evidence.diagnosis.finding)}</aside>`:''}${n===3?`<aside class="station-aside"><b>REPAIR HONESTY</b>${chapter.evidence.attempted?(chapter.evidence.applied?'A candidate is marked applied; verification still determines whether it is accepted.':'A candidate exists but is not marked applied.'):'No repair was completed. No patch will be invented.'}</aside>`:''}<details class="evidence-details"><summary><span>OPEN FORENSIC EVIDENCE / ${esc(chapter.evidence.type.replace(/_/g,' '))}</span><span class="evidence-summary-right"><span class="pill ${n===4?tone(verdict):''}">${esc(n===4?verdict:chapter.statusPill)}</span></span></summary><div class="evidence-content">${renderEvidence(chapter,verdict)}</div></details></article>`;}
+function briefingText(value,max=110){const clean=String(value||'').replace(/\s+/g,' ').trim();if(!clean)return '';return clean.length>max?clean.slice(0,max-1).replace(/[\s,;:.!?-]+$/,'')+'…':clean;}
+function createBriefing(data,verdict){
+  const discovery=data.chapters[0];
+  const investigation=data.chapters[1].evidence;
+  const diagnosis=investigation.type==='terminal_and_quote'?(investigation.diagnosis||{}):{};
+  const repair=data.chapters[2].evidence;
+  const checks=countChecks(data);
+  const handover=data.chapters[4].evidence;
+  const issue=briefingText(discovery.headline||diagnosis.finding||discovery.plainSummary||'No discovery finding was supplied.',105).replace(/[.!?]+$/,'');
+  const discoveryLine=`Case ${briefingText(data.meta.caseId,32)}: ${issue}.`;
+  let repairLine;
+  if(!repair.attempted){repairLine='No repair was completed. No code change is claimed.';}
+  else if(!String(repair.diff||'').trim()&&!(repair.changes||[]).some(change=>String(change.diff||'').trim())){repairLine='A repair attempt was recorded, but its diff is unavailable. The patch cannot be inspected.';}
+  else {const files=[...new Set([repair.file,...(repair.changes||[]).map(change=>change.file)].filter(Boolean))];const fileText=files.length?` in ${files.slice(0,2).join(' and ')}`:'';repairLine=`A candidate patch${fileText} ${repair.applied?'is marked applied':'is not marked applied'}.`;}
+  const gate= data.chapters[3].evidence.type==='verdict_stamp'?(data.chapters[3].evidence.gate||'unknown'):'unknown';
+  const checkLine=checks.total?`${checks.passed} of ${checks.total} checks passed; ${checks.failed} failed and ${checks.unknown} are unknown.`:'No post-repair verification checks were recorded.';
+  const actionCount=handover.type==='checklist'?handover.needsAttention.length+handover.notEstablished.length:0;
+  const verdictLine=checks.total?`Verification: ${checks.passed}/${checks.total} checks passed; ${checks.failed} failed and ${checks.unknown} unknown. Gate ${String(gate).toUpperCase()}. Verdict: ${verdict}.${actionCount?` ${actionCount} handover items remain.`:''}`:`${checkLine} Gate ${String(gate).toUpperCase()}. Verdict: ${verdict}.${actionCount?` ${actionCount} handover items remain.`:''}`;
+  return [discoveryLine,repairLine,verdictLine];
+}
+function updateVoiceCopy(){if(!currentReport)return;const lines=createBriefing(currentReport,currentVerdictValue);const summary=lines.join(' · ');$('subtitleTicker').textContent=summary;if($('stickySubtitle'))$('stickySubtitle').textContent='Briefing ready · '+summary;}
+function stopBriefing(){if('speechSynthesis'in window){window.speechSynthesis.cancel();window.speechSynthesis.onvoiceschanged=null;}audioActive=false;speechQueue=[];document.querySelectorAll('.cassette').forEach(el=>el.classList.remove('playing'));document.querySelectorAll('[data-play-briefing]').forEach(b=>{b.textContent='▶ PLAY BRIEFING';b.setAttribute('aria-pressed','false');});document.querySelectorAll('[data-stop-briefing]').forEach(b=>b.classList.add('hidden'));}
+function playBriefing(){
+  if(!currentReport||!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){
+    if($('subtitleTicker'))$('subtitleTicker').textContent='Voice briefing is unavailable in this browser. The written briefing remains on the tape.';
+    return;
+  }
+  stopBriefing();
+  const lines=createBriefing(currentReport,currentVerdictValue);
+  if(!lines.length)return;
+  speechQueue=lines.slice();audioActive=true;
+  document.querySelectorAll('.cassette').forEach(el=>el.classList.add('playing'));
+  document.querySelectorAll('[data-play-briefing]').forEach(b=>{b.textContent='● PLAYING';b.setAttribute('aria-pressed','true');});
+  document.querySelectorAll('[data-stop-briefing]').forEach(b=>b.classList.remove('hidden'));
+  let index=0,voiceStarted=false;
+  const speakNext=()=>{
+    if(!audioActive||index>=lines.length){stopBriefing();return;}
+    const sentence=lines[index++];
+    $('subtitleTicker').textContent=sentence;
+    if($('stickySubtitle'))$('stickySubtitle').textContent=sentence;
+    const utterance=new SpeechSynthesisUtterance(sentence);
+    const voices=window.speechSynthesis.getVoices();
+    const voice=voices.find(v=>/^en[-_]GB/i.test(v.lang)&&/daniel|oliver|ryan|george|male/i.test(v.name))
+      ||voices.find(v=>/^en[-_]GB/i.test(v.lang))
+      ||voices.find(v=>/^en/i.test(v.lang));
+    if(voice)utterance.voice=voice;
+    utterance.rate=1.02;utterance.pitch=.82;utterance.volume=1;
+    utterance.onend=speakNext;
+    utterance.onerror=()=>{if(audioActive)speakNext();};
+    window.speechSynthesis.speak(utterance);
+  };
+  const startOnce=()=>{if(!audioActive||voiceStarted)return;voiceStarted=true;window.speechSynthesis.onvoiceschanged=null;speakNext();};
+  if(window.speechSynthesis.getVoices().length)startOnce();
+  else {window.speechSynthesis.onvoiceschanged=startOnce;window.setTimeout(startOnce,700);}
+}
+function makeHandover(){const e=currentReport.chapters[4].evidence;return [`WEBMEDIC — MORNING HANDOVER / ${currentReport.meta.caseId}`,`Report timestamp: ${currentReport.meta.timestamp}`,`Verdict: ${currentVerdictValue}`,'','COMPLETED',...e.completed.map(x=>'✓ '+x.title),'','NEEDS ATTENTION',...e.needsAttention.map(x=>'! '+x.title+(x.note?' — '+x.note:'')),'','NOT ESTABLISHED',...e.notEstablished.map(x=>'- '+x.title+(x.note?' — '+x.note:''))].join('\n');}
+async function copyText(value,statusId='drawerStatus',message='Copied.'){try{await navigator.clipboard.writeText(value);const el=$(statusId);if(el)el.textContent=message;}catch{const el=$(statusId);if(el)el.textContent='Clipboard unavailable — select and copy manually.';}}
+function updateActive(n){activeChapter=n;document.querySelectorAll('.station').forEach(el=>el.classList.toggle('active',Number(el.dataset.chapter)===n));document.querySelectorAll('.dock-inner [data-jump]').forEach(b=>{if(Number(b.dataset.jump)===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});drawThread();}
+function drawThread(){const stage=$('boardStage'),svg=$('threadSvg'),path=$('threadPath'),nodes=$('threadNodes');if(!stage||!path)return;const rect=stage.getBoundingClientRect(),w=stage.clientWidth,h=stage.scrollHeight;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);const points=[...document.querySelectorAll('.station-pin')].map((pin)=>{const r=pin.getBoundingClientRect();return {x:r.left-rect.left+r.width/2,y:r.top-rect.top+r.height/2};});if(points.length!==5)return;let d=`M ${points[0].x} ${points[0].y}`;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],mid=(a.y+b.y)/2;d+=` C ${a.x} ${mid}, ${b.x} ${mid}, ${b.x} ${b.y}`;}path.setAttribute('d',d);const length=path.getTotalLength();path.style.strokeDasharray=length;path.style.strokeDashoffset=length*(1-Math.max(0,activeChapter)/5);nodes.innerHTML=points.map((p,i)=>`<circle class="thread-node" cx="${p.x}" cy="${p.y}" r="8"/><circle class="thread-node-core" cx="${p.x}" cy="${p.y}" r="2.5"/>`).join('');}
+function installObservers(){chapterObserver?.disconnect();const nodes=[...document.querySelectorAll('.station')];if('IntersectionObserver'in window){chapterObserver=new IntersectionObserver(entries=>{const best=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(best)updateActive(Number(best.target.dataset.chapter));},{rootMargin:'-25% 0px -45% 0px',threshold:[0,.1,.25,.4,.6]});nodes.forEach(n=>chapterObserver.observe(n));}else nodes.forEach(n=>n.classList.add('active'));if(boardResizeObserver)boardResizeObserver.disconnect();if('ResizeObserver'in window){boardResizeObserver=new ResizeObserver(()=>drawThread());boardResizeObserver.observe($('boardStage'));nodes.forEach(n=>boardResizeObserver.observe(n));}window.addEventListener('resize',drawThread,{passive:true});}
+function renderReport(dataInput){const data=validateReportData(dataInput);$('reportMain').hidden=false;stopBriefing();currentReport=clone(data);currentRunId=data.runId;window.reportData=currentReport;currentVerdictValue=getVerdict(currentReport);const verdict=currentVerdictValue;renderCover(currentReport,verdict);$('boardGrid').innerHTML=currentReport.chapters.map(ch=>renderChapter(ch,verdict)).join('');$('closingKicker').textContent=currentReport.closing?.kicker||`END OF REPORT / ${currentReport.meta.caseId}`;$('closingTitle').textContent=currentReport.closing?.headline||'Good work is proven. Not declared.';$('closingNote').textContent=currentReport.closing?.note||'This report reflects supplied persisted records only.';$('footerNote').textContent=`EVIDENCE OVER ASSUMPTIONS · ${currentReport.meta.caseId} · ${currentReport.source==='sample'?'ILLUSTRATIVE SAMPLE':'PERSISTED RUN'}`;$('jsonEditor').value=JSON.stringify(currentReport,null,2);updateVoiceCopy();installObservers();updateActive(0);requestAnimationFrame(()=>{drawThread();});return currentReport;}
+window.renderReport=renderReport;window.renderWebMedicReport=renderReport;
+function setStatus(message,isError=false){const el=$('reportState');el.textContent=message;el.style.borderColor=isError?'var(--red)':'var(--green)';el.style.color=isError?'var(--red)':'var(--green)';if(!message)el.classList.add('hidden');else el.classList.remove('hidden');}
+async function loadRunReport(runId){setStatus(`Loading persisted report for ${runId}…`);try{const response=await fetch(`/api/runs/${encodeURIComponent(runId)}/report-data`,{headers:{Accept:'application/json'}});if(response.status===404||response.status===409)throw new Error('Report data has not been generated for this run yet. The backend must persist /report-data first.');if(!response.ok)throw new Error(`Report data endpoint returned ${response.status}.`);const payload=await response.json();const wrapped=payload&&typeof payload==='object'&&'reportData'in payload?payload.reportData:payload;renderReport(wrapped);setStatus('Persisted run report loaded.');}catch(err){setStatus(err?.message||'Unable to load report data.',true);}}
+async function inspectArtifact(path,kind){const normalized=path.replace(/\\/g,'/');if(!normalized||normalized.startsWith('/')||normalized.split('/').includes('..'))return;const dialog=$('artifactDialog'),body=$('artifactBody');$('artifactTitle').textContent=normalized;body.innerHTML='<div class="artifact-fallback">Retrieving evidence artifact…</div>';dialog.showModal();try{const url=`/api/runs/${encodeURIComponent(currentRunId)}/evidence?path=${encodeURIComponent(normalized)}`;const res=await fetch(url,{headers:{Accept:'*/*'}});if(!res.ok)throw new Error(`Artifact endpoint returned ${res.status}.`);const type=res.headers.get('content-type')||'';if(kind==='image'||type.startsWith('image/')){const blob=await res.blob(),objectUrl=URL.createObjectURL(blob);body.innerHTML=`<img src="${objectUrl}" alt="${esc(normalized)}">`;body.querySelector('img').addEventListener('error',()=>{body.innerHTML=`<div class="artifact-fallback">The artifact response could not be displayed as an image.\n\n${esc(normalized)}</div>`;});}else{const txt=await res.text();body.innerHTML=`<pre>${esc(txt)}</pre>`;}}catch(err){body.innerHTML=`<div class="artifact-fallback"><b>ARTIFACT PREVIEW UNAVAILABLE</b><br>${esc(err?.message||'No persisted artifact endpoint is available.') }<br><br>Path: ${esc(normalized)}<br><br>This case file still retains the structured report evidence above. Artifact retrieval requires the live backend.</div>`;}}
+function openDrawer(){$('reportDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('reportDrawer').setAttribute('aria-hidden','false');}
+function closeDrawer(){$('reportDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('reportDrawer').setAttribute('aria-hidden','true');}
+function parseNotesDraft(raw){
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const caseId=`DRAFT-${new Date().toISOString().slice(0,10)}`;
+  const unavailable='Not supplied in pasted notes';
+  return validateReportData({
+    version:1,runId:`draft-${Date.now()}`,source:'sample',
+    meta:{caseId,timestamp:`Draft created ${new Date().toLocaleString()}`,headline:'Unverified field notes',headlineAccent:'Evidence',headlineTail:'pending',subheadline:'This is a text-only draft. No repair, test result, screenshot or verification outcome has been inferred.',metrics:[
+      {value:String(lines.length),label:'NOTES LINES',detail:'Pasted text only'},
+      {value:'0',label:'REPAIRS PROVEN',detail:'No diff supplied'},
+      {value:'0',label:'CHECKS VERIFIED',detail:'No verification evidence supplied'}]},
+    chapters:[
+      {id:'01',badgeLabel:'Discovery',statusPill:'NOT ESTABLISHED',headline:'The initial observation',plainSummary:'No structured browser screenshot evidence was supplied with these notes.',sceneKey:'discovery',evidence:{type:'screenshot',label:'No screenshot attached',caption:'A screenshot artifact is required to establish the observed browser state.'}},
+      {id:'02',badgeLabel:'Investigation',statusPill:'RAW NOTES',headline:'What the notes contain',plainSummary:'The pasted text is retained verbatim as an unverified trace. It has not been interpreted as a confirmed diagnosis.',sceneKey:'investigation',evidence:{type:'terminal_and_quote',diagnosis:{finding:'Raw notes received; investigation not independently established.',confidence:'Not assessed',confidenceBasis:'Text-only draft parser.'},logLines:lines.slice(0,12),fullLogLines:lines,logLabel:'pasted-notes.txt'}},
+      {id:'03',badgeLabel:'Repair',statusPill:'NO REPAIR COMPLETED',headline:'No patch evidence supplied',plainSummary:'No candidate diff or applied repair was present in the pasted notes.',sceneKey:'repair',repairAttempted:false,evidence:{type:'code_diff',attempted:false,applied:false,explanation:unavailable}},
+      {id:'04',badgeLabel:'Verdict',statusPill:'NOT VERIFIED',headline:'Verification has not been established',plainSummary:'No post-repair verification checks were supplied. This draft cannot claim a pass.',sceneKey:'verdict',evidence:{type:'verdict_stamp',skipped:true,checks:[],footnote:'No verification evidence was supplied.'}},
+      {id:'05',badgeLabel:'Handover',statusPill:'NEEDS ATTENTION',headline:'What remains unknown',plainSummary:'The notes must be connected to persisted run evidence before a final handover can be issued.',sceneKey:'handover',evidence:{type:'checklist',completed:[],needsAttention:[{id:'review-notes',title:'Review pasted notes and attach source evidence.',note:'Text alone does not prove a repair or successful verification.',chapterId:'02'}],notEstablished:[{id:'repair',title:'Repair outcome',note:unavailable,chapterId:'03'},{id:'verification',title:'Verification outcome',note:unavailable,chapterId:'04'}]}}
+    ],closing:{kicker:`DRAFT / ${caseId}`,headline:'Notes are not proof.',note:'This draft contains only the text supplied. Replace it with a persisted reportData payload for a complete forensic record.'}
+  });
+}
+function goToChapter(n){if(n===0){$('caseRunway').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}const el=$(`station-${n}`);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});updateActive(n);}}
+function syncCover(){const runway=$('caseRunway'),cover=$('bookCover'),rail=$('commandRail'),tape=$('stickyTape');const rect=runway.getBoundingClientRect();const range=Math.max(1,runway.offsetHeight-window.innerHeight);const progress=Math.max(0,Math.min(1,-rect.top/range));const mobile=matchMedia('(max-width: 767px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches;if(!mobile){cover.style.transform=`rotateY(${-165*progress}deg)`;cover.style.boxShadow=`${10+progress*28}px 12px ${24+progress*24}px rgba(0,0,0,${.18+progress*.13})`;}rail.classList.toggle('on-paper',window.scrollY>window.innerHeight*.75);tape.classList.toggle('visible',window.scrollY>window.innerHeight*.75);}
+function wireUi(){document.addEventListener('click',async ev=>{const play=ev.target.closest('[data-play-briefing]');if(play){playBriefing();return;}const stop=ev.target.closest('[data-stop-briefing]');if(stop){stopBriefing();return;}const jump=ev.target.closest('[data-jump]');if(jump){ev.preventDefault();goToChapter(Number(jump.dataset.jump));return;}const art=ev.target.closest('[data-artifact]');if(art){inspectArtifact(art.dataset.artifact,art.dataset.kind||'text');return;}const copy=ev.target.closest('[data-copy]');if(copy){copyText(copy.dataset.copy,'drawerStatus','SHA copied.');return;}if(ev.target.closest('[data-copy-handover]')){copyText(makeHandover(),'copyStatus','Handover copied.');return;}if(ev.target.closest('[data-copy-case]')){copyText(`WebMedic / ${currentReport.meta.caseId} / ${currentReport.meta.headline}`,'copyStatus','Case reference copied.');return;}});
+$('openDrawer').addEventListener('click',openDrawer);$('closeDrawer').addEventListener('click',closeDrawer);$('drawerBackdrop').addEventListener('click',closeDrawer);$('closeArtifact').addEventListener('click',()=>$('artifactDialog').close());$('artifactDialog').addEventListener('click',e=>{if(e.target===$('artifactDialog'))$('artifactDialog').close();});
+$('renderJson').addEventListener('click',()=>{try{renderReport(JSON.parse($('jsonEditor').value));$('drawerStatus').textContent='Case file validated and rendered.';closeDrawer();setStatus('Custom reportData rendered.');}catch(e){$('drawerStatus').textContent='Could not render: '+e.message;}});
+$('copyJson').addEventListener('click',()=>copyText(JSON.stringify(currentReport,null,2),'drawerStatus','JSON copied.'));
+$('loadPartial').addEventListener('click',()=>{renderReport(sampleReport001);$('drawerStatus').textContent='Sample 001 loaded · 5/6 checks passed · needs human review.';setStatus('Sample case 001 · illustrative data only.');});
+$('loadNoRepair').addEventListener('click',()=>{renderReport(sampleReport002);$('drawerStatus').textContent='Sample 002 loaded · no repair completed · not verified.';setStatus('Sample case 002 · illustrative data only.');});
+$('jsonFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{renderReport(JSON.parse(await file.text()));$('drawerStatus').textContent=`Loaded ${file.name}.`;closeDrawer();setStatus('JSON case file loaded.');}catch(err){$('drawerStatus').textContent=`Could not load JSON: ${err.message}`;}});
+$('parseNotes').addEventListener('click',()=>{const raw=$('rawNotes').value.trim();if(!raw){$('drawerStatus').textContent='Paste notes first.';return;}renderReport(parseNotesDraft(raw));$('drawerStatus').textContent='Unverified draft created. Notes were not treated as repair or verification evidence.';closeDrawer();setStatus('Draft case file · text-only evidence, not a live run.');});
+let coverSyncFrame=0;const scheduleCoverSync=()=>{if(coverSyncFrame)return;coverSyncFrame=requestAnimationFrame(()=>{coverSyncFrame=0;syncCover();});};window.addEventListener('scroll',scheduleCoverSync,{passive:true});window.addEventListener('resize',scheduleCoverSync,{passive:true});}
+wireUi();
+const params=new URLSearchParams(location.search);
+const requestedRunId=params.get('runId');
+const requestedSample=params.get('sample');
+if(requestedRunId){setStatus(`Loading persisted report for ${requestedRunId}…`);loadRunReport(requestedRunId);}
+else if(requestedSample==='001'||requestedSample==='002'){
+  const initial=requestedSample==='002'?sampleReport002:sampleReport001;
+  renderReport(initial);setStatus(`Preview mode · ${initial.meta.caseId} · illustrative sample data only.`);
+}else{
+  $('reportMain').hidden=true;
+  setStatus('No case selected. Open a persisted run with ?runId=… or load a reportData JSON file using + NEW CASE FILE.');
+}
+syncCover();
+</script>
+</body>
+</html>
