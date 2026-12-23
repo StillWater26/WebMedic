@@ -6,7 +6,7 @@ import { command } from "../../workspace/command.ts";
 import {
   createTirionAdapter,
   RuntimeCleanupError,
-  type TirionAdapter,
+  type IdentifiedAdapter,
 } from "./index.ts";
 import type { Capture } from "./result.ts";
 
@@ -48,7 +48,7 @@ function start(
 
 // This runner has no route to a real provider. The Ollama-compatible fixture
 // shares the CLI's private loopback interface and returns a fixed tool call.
-export function createOfflineTirionAdapter(binary: string): TirionAdapter {
+export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
   return createTirionAdapter({
     source: "fixture",
     async execute(directory, args, prompt, signal) {

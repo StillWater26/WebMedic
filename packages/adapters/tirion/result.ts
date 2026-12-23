@@ -24,35 +24,55 @@ export type Capture = {
   stderr: string;
   exitCode: number | null;
 };
-export type Failure =
-  | "invalid_input"
-  | "execution"
-  | "invalid_result"
-  | "authentication"
-  | "timeout"
-  | "cancelled"
-  | "restricted"
-  | "invalid_change"
-  | "cleanup";
+const failure = z.enum([
+  "invalid_input",
+  "execution",
+  "invalid_result",
+  "authentication",
+  "timeout",
+  "cancelled",
+  "restricted",
+  "invalid_change",
+  "cleanup",
+]);
+export type Failure = z.infer<typeof failure>;
+const receipt = z.object({
+  source: z.enum(["fixture", "live", "mock"]),
+  provider: z.enum(["google", "ollama"]).nullable(),
+  exitCode: count.nullable(),
+  usage: z.object({
+    modelSteps: count.nullable(),
+    providerRequestAttempts: count.nullable(),
+    inputTokens: count.nullable(),
+    outputTokens: count.nullable(),
+    estimatedUsdMicros: count.nullable(),
+  }),
+});
+type Metadata = z.infer<typeof receipt>;
+export const tirionResult = z.discriminatedUnion("ok", [
+  receipt.extend({ ok: z.literal(false), error: failure }),
+  receipt.extend({
+    ok: z.literal(true),
+    files: z.array(z.string()),
+    diff: z.string(),
+  }),
+]);
+export type TirionResult = z.infer<typeof tirionResult>;
 
-export function metadata(source: "fixture" | "live" | "mock") {
+export function metadata(source: Metadata["source"]): Metadata {
   return {
     source,
-    provider: null as string | null,
-    exitCode: null as number | null,
+    provider: null,
+    exitCode: null,
     usage: {
-      modelSteps: null as number | null,
-      providerRequestAttempts: null as number | null,
-      inputTokens: null as number | null,
-      outputTokens: null as number | null,
-      estimatedUsdMicros: null as number | null,
+      modelSteps: null,
+      providerRequestAttempts: null,
+      inputTokens: null,
+      outputTokens: null,
+      estimatedUsdMicros: null,
     },
   };
 }
-
-type Metadata = ReturnType<typeof metadata>;
-export type TirionResult = Metadata &
-  ({ ok: false; error: Failure } | { ok: true; files: string[]; diff: string });
 
 // CLI diagnostics and final_text can echo credentials, file contents or prompts.
 // Return only known fields, including any usage reported on failed turns.

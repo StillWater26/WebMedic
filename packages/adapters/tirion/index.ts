@@ -23,7 +23,7 @@ import {
 } from "./result.ts";
 
 export type { TirionResult } from "./result.ts";
-const input = z.object({
+export const tirionRequest = z.object({
   baseSha: Run.shape.baseSha.refine((sha) => sha === demoSha),
   stylesheet: z
     .string()
@@ -36,7 +36,7 @@ const input = z.object({
   signal: z.instanceof(AbortSignal).optional(),
 });
 
-export type TirionRequest = z.input<typeof input>;
+export type TirionRequest = z.input<typeof tirionRequest>;
 export type TirionAdapter = (request: TirionRequest) => Promise<TirionResult>;
 
 export class RuntimeCleanupError extends Error {}
@@ -52,7 +52,11 @@ export type Runtime = {
   ) => Promise<Capture>;
 };
 
-async function changes(root: string, directory: string, signal: AbortSignal) {
+export async function collectChanges(
+  root: string,
+  directory: string,
+  signal: AbortSignal,
+) {
   const files = await readdir(directory);
   if (files.length !== 1 || files[0] !== "style.css")
     throw new Error("Unexpected paths");
@@ -102,15 +106,22 @@ async function changes(root: string, directory: string, signal: AbortSignal) {
   }
 }
 
-export function createTirionAdapter(runtime: Runtime): TirionAdapter {
-  return async (request) => {
-    const meta = metadata(runtime.source);
+// Bind provenance before dispatch so the worker can check access before any call.
+export type IdentifiedAdapter = TirionAdapter & {
+  readonly source: TirionResult["source"];
+};
+
+export function createTirionAdapter(runtime: Runtime): IdentifiedAdapter {
+  const { source } = runtime;
+  const execute = runtime.execute.bind(runtime);
+  const invoke: TirionAdapter = async (request) => {
+    const meta = metadata(source);
     const fail = (error: Failure): TirionResult => ({
       ...meta,
       ok: false,
       error,
     });
-    const parsed = input.safeParse(request);
+    const parsed = tirionRequest.safeParse(request);
     if (!parsed.success) return fail("invalid_input");
     const {
       prompt,
@@ -159,13 +170,17 @@ export function createTirionAdapter(runtime: Runtime): TirionAdapter {
         "--timeout",
         String(Math.ceil(timeoutMs / 1000)),
       ];
-      const capture = await runtime.execute(directory, args, prompt, signal);
+      const capture = await execute(directory, args, prompt, signal);
       const failure = inspectResult(meta, capture);
       signal.throwIfAborted();
       stage = "invalid_change";
       outcome = failure
         ? fail(failure)
-        : { ...meta, ok: true, ...(await changes(root, directory, signal)) };
+        : {
+            ...meta,
+            ok: true,
+            ...(await collectChanges(root, directory, signal)),
+          };
     } catch (error) {
       outcome = fail(error instanceof RuntimeCleanupError ? "cleanup" : stage);
     }
@@ -182,9 +197,12 @@ export function createTirionAdapter(runtime: Runtime): TirionAdapter {
       return fail(signal.reason === deadline.reason ? "timeout" : "cancelled");
     return outcome;
   };
+  return Object.freeze(Object.assign(invoke, { source }));
 }
 
-export function createMockTirionAdapter(replacement?: string): TirionAdapter {
+export function createMockTirionAdapter(
+  replacement?: string,
+): IdentifiedAdapter {
   return createTirionAdapter({
     source: "mock",
     async execute(directory) {
