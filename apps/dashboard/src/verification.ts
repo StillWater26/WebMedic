@@ -90,8 +90,8 @@ function render() {
     <main class="live-shell">
       <header class="live-header">
       ${previewMode ? `<div class="pill unknown">${dashboardFixtureMode ? "SHARED DASHBOARD FIXTURE · NOT A LIVE RUN" : "DEMO PREVIEW · SAMPLE DATA · NOT A REAL RUN"}</div>` : ""}
-        <a class="brand" href="${dashboardFixtureMode ? "/?fixture=dashboard" : previewMode ? "/" : "/?runId=" + encodeURIComponent(run.id)}">← Mission Control</a>
-        <a href="${dashboardFixtureMode ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(run.id)}` : previewMode ? "morning-report.html?sample=001" : `morning-report.html?source=${liveRunDetail?.mode === "fixture" ? "sample" : "live"}&runId=${encodeURIComponent(run.id)}`}">Morning Report ↗</a>
+        <a class="brand" href="/">webmedic<span class="brand-dot">.</span></a>
+        <a href="${dashboardFixtureMode ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(run.id)}` : previewMode ? "morning-report.html?sample=001" : `morning-report.html?source=${liveRunDetail?.mode === "fixture" ? "sample" : "live"}&runId=${encodeURIComponent(run.id)}`}">BACK TO MORNING REPORT ↗</a>
       </header>
       <section class="live-welcome">
         <div>
