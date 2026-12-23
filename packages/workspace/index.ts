@@ -48,6 +48,12 @@ export type Workspace = {
   cleanup(): Promise<void>;
 };
 
+// A plain object containing a path is never authorization to edit a checkout.
+const active = new WeakSet<Workspace>();
+export function isActiveWorkspace(workspace: Workspace) {
+  return active.has(workspace);
+}
+
 type Options = {
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -127,10 +133,12 @@ export async function prepareWorkspace(
   const { timeoutMs = 120_000, execute = command, probe = fetch } = options;
   let stage: Stage = "config";
   let root: string | undefined;
+  let handle: Workspace | undefined;
   let mayHaveContainer = false;
   const name = "webmedic-" + randomUUID();
   let cleanupTask: Promise<void> | undefined;
   async function dispose() {
+    if (handle) active.delete(handle);
     if (!root) return;
     try {
       if (mayHaveContainer) {
@@ -226,7 +234,9 @@ export async function prepareWorkspace(
       probe,
     );
     signal.throwIfAborted();
-    return { directory, baseSha: sha, targetUrl, cleanup };
+    handle = Object.freeze({ directory, baseSha: sha, targetUrl, cleanup });
+    active.add(handle);
+    return handle;
   } catch (cause) {
     const failure = new WorkspaceError(
       stage,
