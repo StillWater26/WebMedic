@@ -1,0 +1,1 @@
+PASS: cart state changed after Add to cart and persisted after a full cart reload.

@@ -1,0 +1,13 @@
+diff --git a/style.css b/style.css
+index 8feef45..24950da 100644
+--- a/style.css
++++ b/style.css
+@@ -50,7 +50,7 @@ aside {
+ @media (max-width: 520px) {
+   #checkout {
+     position: fixed;
+-    bottom: 20px;
++    bottom: YOUR_CHOSEN_VALUEpx;
+     right: 20px;
+   }
+ }

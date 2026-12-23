@@ -1,0 +1,41 @@
+[
+  {
+    "id": "UX-ea4264ad-c201-4dce-a0b0-1dc5a5c62565-001",
+    "runId": "4ee7345b-ae6a-4da9-b031-d6c9143e9e72",
+    "source": "ux",
+    "status": "detected",
+    "severity": "high",
+    "title": "#chat intercepts the centre of #checkout",
+    "route": "/cart",
+    "viewport": [
+      390,
+      844
+    ],
+    "files": [],
+    "observed": "At (304, 798) the browser targets #chat instead of #checkout.",
+    "steps": [
+      "Open the first product",
+      "Add it to the cart",
+      "Reload the cart",
+      "Tap the centre of #checkout"
+    ],
+    "requiredChanges": [
+      "Adjust spacing or positioning so #chat stays clear of #checkout at 390 × 844. Keep both controls usable."
+    ],
+    "acceptanceCriteria": [
+      "Checkout opens /checkout on mobile and desktop.",
+      "The target or its child receives the centre tap at all tested sizes.",
+      "The obstructing control remains usable."
+    ],
+    "evidence": [
+      {
+        "kind": "screenshot",
+        "path": "ux-ea4264ad-c201-4dce-a0b0-1dc5a5c62565/390x844.png"
+      },
+      {
+        "kind": "metric",
+        "path": "ux-ea4264ad-c201-4dce-a0b0-1dc5a5c62565/checks.json"
+      }
+    ]
+  }
+]

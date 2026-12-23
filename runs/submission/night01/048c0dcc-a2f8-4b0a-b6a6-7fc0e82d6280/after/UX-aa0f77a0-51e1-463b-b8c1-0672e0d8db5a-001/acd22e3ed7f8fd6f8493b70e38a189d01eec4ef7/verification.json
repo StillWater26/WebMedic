@@ -1,0 +1,67 @@
+{
+  "issueId": "UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001",
+  "candidateSha": "acd22e3ed7f8fd6f8493b70e38a189d01eec4ef7",
+  "checks": [
+    {
+      "name": "mobile-checkout",
+      "result": "pass",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "after/UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001/acd22e3ed7f8fd6f8493b70e38a189d01eec4ef7/mobile-checkout.png"
+        }
+      ]
+    },
+    {
+      "name": "mobile-chat",
+      "result": "pass",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "after/UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001/acd22e3ed7f8fd6f8493b70e38a189d01eec4ef7/mobile-chat.png"
+        }
+      ]
+    },
+    {
+      "name": "desktop-checkout",
+      "result": "pass",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "after/UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001/acd22e3ed7f8fd6f8493b70e38a189d01eec4ef7/desktop-checkout.png"
+        }
+      ]
+    },
+    {
+      "name": "desktop-chat",
+      "result": "pass",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "after/UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001/acd22e3ed7f8fd6f8493b70e38a189d01eec4ef7/desktop-chat.png"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "result": "pass",
+      "evidence": [
+        {
+          "kind": "log",
+          "path": "after/UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001/build.log"
+        }
+      ]
+    },
+    {
+      "name": "tests",
+      "result": "pass",
+      "evidence": [
+        {
+          "kind": "log",
+          "path": "after/UX-aa0f77a0-51e1-463b-b8c1-0672e0d8db5a-001/cart-persistence.txt"
+        }
+      ]
+    }
+  ],
+  "gate": "pending"
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/cart",
+    "selector": "#checkout",
+    "path": "ux-ac016fbf-34ce-486c-8f17-6345bcd5cb9d/390x844.png",
+    "point": {
+      "x": 304,
+      "y": 798
+    },
+    "blocked": true,
+    "receiver": "#chat"
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/cart",
+    "selector": "#checkout",
+    "path": "ux-ac016fbf-34ce-486c-8f17-6345bcd5cb9d/1440x900.png",
+    "point": {
+      "x": 416,
+      "y": 317.703125
+    },
+    "blocked": false,
+    "receiver": "#checkout"
+  }
+]
