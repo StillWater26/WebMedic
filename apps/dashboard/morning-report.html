@@ -53,10 +53,19 @@ body:has(#reportMain[hidden]) .rail-play,body:has(#reportMain[hidden]) #stickyTa
  .verdict-panel *{min-width:0;max-width:100%}
 }
 </style>
-</head>
+<style>
+.case-links{display:flex;align-items:center;gap:18px;font:700 13px var(--mono);white-space:nowrap}
+.case-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1150px){.case-links strong,.rail-status,.rail-separator{display:none}}
+@media(max-width:760px){.case-links{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}.command-rail .rail-play{display:none!important}}
+</style></head>
 <body>
 <header class="command-rail" id="commandRail">
-  <div class="brand"><span class="brand-mark">W</span><span>WebMedic</span><span class="brand-sub">/ THE NIGHT SHIFT CASEBOOK</span></div>
+  <nav class="case-links" aria-label="Run navigation">
+    <a id="missionLink" href="/">← Mission Control</a>
+    <strong>Morning Report</strong>
+    <a id="verifyLink" hidden>Verification →</a>
+  </nav>
   <div class="rail-right"><span class="rail-status" id="railStatus">NO REPORT LOADED</span><span class="rail-separator"></span><button class="rail-button rail-play" data-play-briefing>▶ BRIEFING</button><button class="rail-button hidden" data-stop-briefing>■ STOP</button><button class="rail-button" id="openDrawer">+ NEW CASE FILE</button></div>
 </header>
 <div class="report-state" id="reportState" role="status" aria-live="polite"></div>
@@ -66,7 +75,7 @@ body:has(#reportMain[hidden]) .rail-play,body:has(#reportMain[hidden]) #stickyTa
   <span class="eyebrow">WEBMEDIC / CASEBOOK</span>
   <h1>Morning Report</h1>
   <p id="entryMessage">Choose a completed run from the dashboard, or open a sample to explore the report.</p>
-  <a href="/">Open dashboard</a><a href="?fixture=dashboard">Preview sample ↗</a>
+  <a href="/">Open Mission Control</a><a href="?fixture=dashboard">Preview Morning Report ↗</a>
 </section>
 <main id="reportMain" hidden>
 <section class="case-runway" id="caseRunway" aria-label="Open the WebMedic casebook">
@@ -564,6 +573,14 @@ wireUi();
 const params=new URLSearchParams(location.search);
 const requestedRunId=params.get('runId');
 const requestedSample=params.get('sample');
+if (params.get('fixture') === 'dashboard' || requestedRunId) {
+  const context = new URLSearchParams();
+  if (params.get('fixture') === 'dashboard') context.set('fixture','dashboard');
+  if (requestedRunId) context.set('runId',requestedRunId);
+  $('missionLink').href = '/?' + context;
+  $('verifyLink').href = '/verification.html?' + context;
+  $('verifyLink').hidden = false;
+}
 $('reportMain').hidden=true;
 if(params.get('fixture')==='dashboard'){
   const {detail,events}=createDashboardFixture();

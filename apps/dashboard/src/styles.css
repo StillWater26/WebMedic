@@ -24,3 +24,5 @@
 
 .empty-actions a.demo-open {display:inline-flex;align-items:center;background:#155d42;color:white;min-height:42px;padding:0 18px;text-decoration:none}
 .empty-actions a.demo-open:hover {background:#103e30}
+
+.report-link {color:#155d42;font:700 14px var(--mono);padding:10px 0;text-underline-offset:4px}
