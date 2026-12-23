@@ -112,7 +112,7 @@ test("reject invalid identity, scope, request limits, cancellation and out-of-or
   for (const edit of [
     (i: RepairInput) => (i.task.runId = "another"),
     (i: RepairInput) => (i.task.attempt = 0),
-    (i: RepairInput) => (i.request.timeoutMs = 120001),
+    (i: RepairInput) => (i.request.timeoutMs = 300001),
     (i: RepairInput) => (i.request.maxModelRequests = 0),
     (i: RepairInput) => (i.run.budget.maxRequests = -1),
     (i: RepairInput) => (i.run.baseSha = "HEAD"),
