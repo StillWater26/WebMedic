@@ -3,6 +3,7 @@ import { Run as RunSchema, Issue as IssueSchema, RepairAttempt, VerificationResu
 import { persistedRunId } from "./api.ts";
 
 import "./styles.css";
+import "./verification.css";
 import { createDashboardFixture, type DashboardFixture } from "./demo-fixture.ts";
 import { deriveWebMedicVerdict } from "../../../packages/agents/reporting/report-data.ts";
 
@@ -80,7 +81,7 @@ function render() {
   const issue = run?.issues.find((item) => item.id === activeIssue);
 
   if (!run || !issue) {
-    app.innerHTML = `<main class="live-shell"><h1>Repair verification</h1><p>No diagnostic issue selected.</p></main>`;
+    app.innerHTML = `<main class="live-shell"><header class="live-header"><a class="brand" href="/">WebMedic.</a><a href="/">BACK TO DASHBOARD ↗</a></header><div class="live-welcome"><h1>Repair verification</h1></div><section class="live-panel"><h2>No issues to verify</h2><p>This run has no recorded diagnostic issues.</p></section></main>`;
     return;
   }
 
@@ -163,20 +164,21 @@ function loadVerification(runId: string, issueId: string) {
         { candidateSha: result?.candidateSha, gate: result?.gate, skipped: !result || result.skipped === true, checks },
       );
       const status = sourceDetail.issues.find(issue => issue.id === issueId)?.status;
-      const outcome = verdict === "VERIFIED" && status !== "ready_for_review" ? "NEEDS HUMAN REVIEW" : verdict;
+      const outcome = sourceDetail.mode === "fixture" ? "NOT VERIFIED" : verdict === "VERIFIED" && status !== "ready_for_review" ? "NEEDS HUMAN REVIEW" : verdict;
       const isFixture = dashboardFixtureMode || sourceDetail.mode === "fixture";
       const evidenceList = (path: string) => dashboardFixtureMode
         ? escapeHTML(path)
-        : `<a href="${evidenceUrl(runId, path)}" target="_blank" rel="noreferrer">${escapeHTML(path)} ↗</a>`;
+        : `<a href="${evidenceUrl(runId, path)}" target="_blank" rel="noreferrer">Open screenshot ↗</a>`;
       panel.innerHTML = `
-        <p class="eyebrow">INDEPENDENT VERIFICATION RESULT · ${isFixture ? "SHARED FIXTURE RECORDS" : "PERSISTED RUN RECORDS"}</p>
+        <p class="eyebrow">INDEPENDENT VERIFICATION RESULT · ${isFixture ? "DEMO DATA" : "PERSISTED RUN RECORDS"}</p>
         <div class="live-section-heading"><h2>Outcome: <span>${outcome}</span></h2><span>${passed} passed · ${failed} failed · ${checks.length - passed - failed} unknown</span></div>
-        <p>Candidate: <code>${escapeHTML(result?.candidateSha ?? attempt?.candidateSha ?? "Not recorded")}</code></p>
-        <span class="pill ${failed ? "fail" : outcome === "VERIFIED" ? "pass" : "unknown"}">QUALITY GATE: ${escapeHTML((result?.gate ?? "unknown").toUpperCase())} · ${outcome}</span>
+        <p>${isFixture ? "Sample candidate" : "Candidate"}: <code>${escapeHTML(result?.candidateSha ?? attempt?.candidateSha ?? "Not recorded")}</code></p>
+        <span class="pill ${failed ? "fail" : outcome === "VERIFIED" ? "pass" : "unknown"}">QUALITY GATE: ${escapeHTML((result?.gate ?? "unknown").toUpperCase())}</span>
+        <p class="honesty">${isFixture ? "These checks are simulated. This demo has no applied repair or verified candidate commit." : !attempt?.applied || !attempt.diff?.trim() ? "Missing evidence of an applied change. The checks alone cannot verify a repair." : result?.candidateSha !== attempt.candidateSha ? "No matching verification result for this candidate." : "Review the checks and candidate quality gate together."}</p>
         <div class="live-issues">
-          ${checks.map((check) => `<article class="live-issue"><div class="live-issue-top"><strong>${escapeHTML(check.name)}</strong><span class="pill ${check.result === "pass" ? "pass" : check.result === "fail" ? "fail" : "unknown"}">${escapeHTML(check.result.toUpperCase())}</span></div><p>${check.evidence.length ? `Recorded evidence: ${check.evidence.map((item) => evidenceList(item.path)).join(", ")}` : "No evidence path was recorded."}</p></article>`).join("") || `<p>No verification result is recorded for this issue.</p>`}
+          ${checks.map((check) => `<article class="live-issue"><div class="live-issue-top"><strong>${escapeHTML(check.name)}</strong><span class="pill ${check.result === "pass" ? "pass" : check.result === "fail" ? "fail" : "unknown"}">${escapeHTML(check.result.toUpperCase())}</span></div><p>${check.evidence.length ? `Recorded evidence: ${check.evidence.map((item) => evidenceList(item.path)).join(", ")}` : "No attachment"}</p></article>`).join("") || `<p>No verification result is recorded for this issue.</p>`}
         </div>
-        <p class="honesty">${isFixture ? "Fixture records only. This is not a live run." : "This page uses the persisted run detail returned by the API."} A passing quality gate alone does not override a failed check or prove the candidate was applied.</p>
+
       `;
       return;
     }

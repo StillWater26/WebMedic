@@ -1,0 +1,26 @@
+.live-shell{max-width:1120px;margin:auto;padding:0 5% 60px;line-height:1.5;overflow-wrap:anywhere}
+.live-shell a{color:#185c49;text-underline-offset:4px}
+.live-header,.live-section-heading,.live-issue-top,.live-evidence-heading,.live-welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.live-header{border-bottom:2px solid;padding:18px 0;font:600 12px var(--mono)}
+.live-header .brand{font:800 26px Inter,system-ui;color:var(--ink);text-decoration:none;letter-spacing:-1px}
+.live-header .brand-dot{color:var(--green)}
+.live-welcome{margin:36px 0 26px}
+.live-shell h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.05em;line-height:1.1;margin:10px 0}
+.live-shell h2{font-size:24px;letter-spacing:-.03em;margin:6px 0}
+.live-shell p{margin:6px 0}
+.live-run-select{display:grid;gap:6px;width:min(100%,340px);min-width:0}
+.live-run-select label,.live-shell .eyebrow{font:600 11px var(--mono);letter-spacing:.09em;color:#625f55}
+.live-run-select select{width:100%;min-width:0;background:var(--surface);padding:9px;border:1px solid #aaa69c;border-radius:6px;font:14px system-ui}
+.live-panel,.live-evidence-card{background:var(--surface);border:1px solid #cbc7bc;border-radius:12px;padding:clamp(16px,3vw,30px)}
+.live-shell .pill{display:inline-block;padding:5px 10px;font:600 12px var(--mono);border-radius:6px}
+.live-shell .unknown{color:#724807;background:#fae9be}
+.live-shell .pass{color:#125937;background:#d9efdf}
+.live-shell .fail{color:#91291b;background:#f9ddd6}
+.live-shell .honesty{padding:12px 0;font-size:15px;max-width:75ch}
+.live-issues,.live-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin-top:20px}
+.live-issue{padding:16px;background:white;border:1px solid #dedbd2;border-radius:8px;min-width:0}
+.live-issue p,.live-evidence-card p,.live-panel code{font-size:13px;color:#605e57}
+.live-issue-top strong{font-size:15px}
+.live-section{margin-top:32px}
+.live-evidence-card img{display:block;width:100%;height:320px;object-fit:contain;background:#ece9df;margin:16px 0}
+@media(max-width:640px){.live-shell .live-run-select{width:100%}.live-welcome{margin:24px 0}.live-shell h2{font-size:20px}}

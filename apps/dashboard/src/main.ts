@@ -27,7 +27,7 @@ function loadDashboardFixture(): void {
   state.reportReady = false;
   state.loading = false;
   state.error = "";
-  state.notice = `DEMO DATA — explicit preview. This is illustrative fixture data, not a live run.`;
+  state.notice = "";
   render();
 }
 
@@ -88,7 +88,7 @@ function unresolvedIssues(detail: RunDetail): Issue[] {
   });
 }
 function renderEmpty(title: string, body: string, canStart = false): void {
-  root!.innerHTML = `<main class="p3-shell"><h1>WebMedic<span>.</span></h1><section class="p3-empty"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions"><button id="retry" class="secondary">Retry</button>${canStart ? `<button id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}</div></section></main>`;
+  root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div></header><section class="p3-empty"><span class="eyebrow">RUN HISTORY</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions"><button id="retry" class="button-quiet">${state.error ? "Retry" : "Refresh"}</button>${canStart ? `<button class="button-primary" id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}<a href="/?fixture=dashboard">Preview demo data ↗</a></div></section></main>`;
   root!.querySelector("#retry")?.addEventListener("click", () => void loadRuns());
   root!.querySelector("#start-run")?.addEventListener("click", () => void startRun());
 }
@@ -101,7 +101,7 @@ function render(): void {
   const detail = state.detail;
   const current = state.runs.find((run) => runIdOf(run) === state.selectedId);
   if (!detail || !current) {
-    renderEmpty(state.error ? "API unavailable" : "No runs yet", state.error || "No persisted runs are available.", true);
+    renderEmpty(state.error ? "API unavailable" : "No runs yet", state.error || "Start a run to see checkout checks, screenshots and a morning report.", !state.error);
     return;
   }
   const run = detail.run;
@@ -113,6 +113,8 @@ function render(): void {
   const gates = detail.results.map((result) => text(result.gate, "unknown"));
   const gate = gates.some((g) => /fail|blocked/i.test(g)) ? "FAILED" : gates.some((g) => /pass|verified/i.test(g)) && !openIssues.length ? "PASSED" : "NEEDS REVIEW";
   const live = detail.mode === "live";
+  const preview = new URLSearchParams(location.search).get("fixture") === "dashboard";
+  const canViewReport = state.reportReady || preview;
   const latest = [...state.events].slice(-9).reverse();
   const candidate = detail.attempts.at(-1)?.candidateSha ?? "—";
   const stages = [
@@ -134,16 +136,16 @@ function render(): void {
           <label class="history-label" for="run-select">RUN HISTORY</label>
           <select id="run-select">${state.runs.map((item) => { const id=runIdOf(item); return `<option value="${escapeHtml(id)}" ${id===state.selectedId?"selected":""}>${escapeHtml(id.slice(0,14))} · ${escapeHtml(item.status ?? "unknown")}</option>`; }).join("")}</select>
           <button id="refresh-run" class="button-quiet">REFRESH</button>
-          <button id="open-morning-report" class="button-primary">OPEN MORNING REPORT ↗</button>
+          <button id="open-morning-report" class="button-primary" ${canViewReport ? "" : "disabled"}>${canViewReport ? "OPEN MORNING REPORT ↗" : "REPORT PENDING"}</button>
           <button id="open-verification" class="button-quiet">OPEN VERIFICATION ↗</button>
         </div>
       </header>
-      ${!live ? `<div class="fixture-note">FIXTURE MODE — illustrative data for interface review. Live run data will appear when the orchestration API is available.</div>` : ""}
+      ${!live ? `<div class="fixture-note">DEMO DATA — These results are simulated. They do not verify a live repair.</div>` : ""}
       ${state.notice ? `<div class="fixture-note">${escapeHtml(state.notice)}</div>` : ""}
       <section class="run-heading"><div><div class="eyebrow">OVERNIGHT EXECUTION / ${escapeHtml(run.projectId ?? "WEBMEDIC PROJECT")}</div><h1>${escapeHtml(state.selectedId)}</h1><p>Started ${escapeHtml(formatDate(run.startedAt ?? run.createdAt))} <span class="sep">/</span> STATUS <b>${escapeHtml(run.status ?? "UNKNOWN")}</b></p></div><div class="run-heading-meta"><span class="label-small">CURRENT CANDIDATE</span><code title="${escapeHtml(candidate)}">${escapeHtml(String(candidate).slice(0,7))}</code><button class="text-action" id="copy-sha">COPY HASH</button></div></section>
       <section class="top-split">
         <div class="panel pipeline-panel"><div class="panel-heading"><div><span class="eyebrow">EXECUTION CONTROL</span><h2>Agent pipeline</h2></div><span class="live-mark">${live ? "LIVE" : "SIMULATED"}</span></div><div class="pipeline-list">${stageMarkup}</div><div class="pipeline-foot"><span>4 STAGES</span><span>${escapeHtml(run.status ?? "UNKNOWN").toUpperCase()}</span></div></div>
-        <div class="panel feed-panel"><div class="panel-heading"><div><span class="eyebrow">EVENT TELEMETRY</span><h2>Execution feed</h2></div><button id="simulate-run" class="button-quiet" ${live ? "disabled" : ""}>▶ SIMULATE LIVE RUN</button></div><div class="terminal-feed" id="terminal-feed">${latest.map((event) => `<div class="feed-row"><time>${escapeHtml(new Date(event.at).toLocaleTimeString())}</time><span class="feed-type">${escapeHtml(event.type)}</span><span>${escapeHtml(event.message)}</span></div>`).join("") || `<div class="feed-empty">Waiting for agent events…</div>`}</div><div class="feed-foot">${live ? "POLLING PERSISTED EVENTS" : "LOCAL FIXTURE EVENTS · NO LIVE EXECUTION"}</div></div>
+        <div class="panel feed-panel"><div class="panel-heading"><div><span class="eyebrow">EVENT TELEMETRY</span><h2>Execution feed</h2></div><button id="simulate-run" class="button-quiet" ${preview ? "" : "hidden"}>▶ REPLAY DEMO</button></div><div class="terminal-feed" id="terminal-feed">${latest.map((event) => `<div class="feed-row"><time>${escapeHtml(new Date(event.at).toLocaleTimeString())}</time><span class="feed-type">${escapeHtml(event.type)}</span><span>${escapeHtml(event.message)}</span></div>`).join("") || `<div class="feed-empty">Waiting for agent events…</div>`}</div><div class="feed-foot">${live ? "POLLING PERSISTED EVENTS" : "LOCAL FIXTURE EVENTS · NO LIVE EXECUTION"}</div></div>
       </section>
       <section class="telemetry-strip"><div class="metric"><span>ISSUES DETECTED</span><strong>${detail.issues.length}</strong></div><div class="metric"><span>VERIFIED FIXES</span><strong>${verified}</strong></div><div class="metric"><span>CHECKS PASSED</span><strong>${passedChecks}<i> / ${checks.length}</i></strong><small>${failedChecks} failed</small></div><div class="metric"><span>QUALITY GATE</span><strong class="gate-${gate === "PASSED" ? "pass" : gate === "FAILED" ? "fail" : "pending"}">${gate}</strong></div></section>
       <section class="ledger-section"><div class="section-title"><div><span class="eyebrow">DETECTED ISSUES / VERIFICATION EVIDENCE</span><h2>Issue & verification ledger</h2></div><span>${detail.issues.length} ISSUE(S) · ${checks.length} CHECK(S)</span></div>
@@ -157,7 +159,7 @@ function render(): void {
       <div class="artifact-modal" id="artifact-modal" hidden><div class="modal-scrim" data-close-modal></div><section class="modal-window"><div class="modal-head"><div><span class="eyebrow">EVIDENCE INSPECTOR</span><h2 id="modal-title">Artifact preview</h2></div><button class="button-quiet" data-close-modal>CLOSE ×</button></div><div id="modal-body" class="modal-body"></div></section></div>
     </main>`;
 
-  root!.querySelector<HTMLSelectElement>("#run-select")?.addEventListener("change", (event) => { state.selectedId=(event.target as HTMLSelectElement).value; state.detail=undefined; state.loading=true; render(); void loadSelectedRun(); });
+  root!.querySelector<HTMLSelectElement>("#run-select")?.addEventListener("change", (event) => { state.selectedId=(event.target as HTMLSelectElement).value; history.replaceState(null, "", "/?runId="+encodeURIComponent(state.selectedId)); state.detail=undefined; state.loading=true; render(); void loadSelectedRun(); });
   root!.querySelector<HTMLButtonElement>("#refresh-run")?.addEventListener("click", () => void refreshAll());
   root!.querySelector<HTMLButtonElement>("#open-morning-report")?.addEventListener("click", () => {
     if (!state.selectedId || !state.detail) return;
@@ -258,6 +260,7 @@ async function loadSelectedRun(renderOnError = true): Promise<void> {
     state.reportReady = false;
     try {
       const report = await fetch(apiPath(state.selectedId, "/report"));
+      if (selected !== state.selectedId) return;
       state.reportReady = report.ok && report.status !== 409;
     } catch { state.reportReady = false; }
     state.error = "";
@@ -265,6 +268,7 @@ async function loadSelectedRun(renderOnError = true): Promise<void> {
     updatePolling();
   } catch (error) {
     state.error = error instanceof Error ? error.message : "Unable to load run detail.";
+    state.loading = false;
     if (renderOnError) render();
   }
 }
