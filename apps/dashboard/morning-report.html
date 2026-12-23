@@ -33,7 +33,7 @@
 <body>
 <header class="command-rail" id="commandRail">
   <div class="brand"><span class="brand-mark">W</span><span>WebMedic</span><span class="brand-sub">/ THE NIGHT SHIFT CASEBOOK</span></div>
-  <div class="rail-right"><span class="rail-status" id="railStatus">SAMPLE CASE FILE</span><span class="rail-separator"></span><button class="rail-button rail-play" data-play-briefing>▶ BRIEFING</button><button class="rail-button hidden" data-stop-briefing>■ STOP</button><button class="rail-button" id="openDrawer">+ NEW CASE FILE</button></div>
+  <div class="rail-right"><span class="rail-status" id="railStatus">NO REPORT LOADED</span><span class="rail-separator"></span><button class="rail-button rail-play" data-play-briefing>▶ BRIEFING</button><button class="rail-button hidden" data-stop-briefing>■ STOP</button><button class="rail-button" id="openDrawer">+ NEW CASE FILE</button></div>
 </header>
 <div class="report-state" id="reportState" role="status" aria-live="polite"></div>
 <div class="sticky-tape" id="stickyTape"><div class="cassette" id="stickyCassette"><span class="cassette-head">FIELD TAPE</span><div class="cassette-body"><div class="waveform" aria-hidden="true">WAVE</div></div><div class="cassette-actions"><button data-play-briefing>▶ PLAY</button><button data-stop-briefing>■ STOP</button></div><span class="sticky-subtitle" id="stickySubtitle" aria-live="polite">Briefing ready.</span></div></div>
@@ -109,7 +109,9 @@
 </aside>
 <dialog class="artifact-dialog" id="artifactDialog"><div class="artifact-head"><span id="artifactTitle">EVIDENCE ARTIFACT</span><button class="tool-button" id="closeArtifact">CLOSE ×</button></div><div class="artifact-body" id="artifactBody"></div></dialog>
 
-<script>
+<script type="module">
+import { createDashboardFixture } from "./src/demo-fixture.ts";
+import { buildWebMedicReportData } from "../../packages/agents/reporting/report-data.ts";
 'use strict';
 const sampleReport001 = {
   version: 1,
@@ -493,7 +495,7 @@ function installObservers(){chapterObserver?.disconnect();const nodes=[...docume
 function renderReport(dataInput){const data=validateReportData(dataInput);$('reportMain').hidden=false;stopBriefing();currentReport=clone(data);currentRunId=data.runId;window.reportData=currentReport;currentVerdictValue=getVerdict(currentReport);const verdict=currentVerdictValue;renderCover(currentReport,verdict);$('boardGrid').innerHTML=currentReport.chapters.map(ch=>renderChapter(ch,verdict)).join('');$('closingKicker').textContent=currentReport.closing?.kicker||`END OF REPORT / ${currentReport.meta.caseId}`;$('closingTitle').textContent=currentReport.closing?.headline||'Good work is proven. Not declared.';$('closingNote').textContent=currentReport.closing?.note||'This report reflects supplied persisted records only.';$('footerNote').textContent=`EVIDENCE OVER ASSUMPTIONS · ${currentReport.meta.caseId} · ${currentReport.source==='sample'?'ILLUSTRATIVE SAMPLE':'PERSISTED RUN'}`;$('jsonEditor').value=JSON.stringify(currentReport,null,2);updateVoiceCopy();installObservers();updateActive(0);requestAnimationFrame(()=>{drawThread();});return currentReport;}
 window.renderReport=renderReport;window.renderWebMedicReport=renderReport;
 function setStatus(message,isError=false){const el=$('reportState');el.textContent=message;el.style.borderColor=isError?'var(--red)':'var(--green)';el.style.color=isError?'var(--red)':'var(--green)';if(!message)el.classList.add('hidden');else el.classList.remove('hidden');}
-async function loadRunReport(runId){setStatus(`Loading persisted report for ${runId}…`);try{const response=await fetch(`/api/runs/${encodeURIComponent(runId)}/report-data`,{headers:{Accept:'application/json'}});if(response.status===404||response.status===409)throw new Error('Report data has not been generated for this run yet. The backend must persist /report-data first.');if(!response.ok)throw new Error(`Report data endpoint returned ${response.status}.`);const payload=await response.json();const wrapped=payload&&typeof payload==='object'&&'reportData'in payload?payload.reportData:payload;renderReport(wrapped);setStatus('Persisted run report loaded.');}catch(err){setStatus(err?.message||'Unable to load report data.',true);}}
+async function loadRunReport(runId){setStatus(`Loading persisted report for ${runId}…`);try{const response=await fetch(`/api/runs/${encodeURIComponent(runId)}/report-data`,{headers:{Accept:'application/json'}});if(response.status===404||response.status===409)throw new Error('Report data has not been generated for this run yet. The backend must persist /report-data first.');if(!response.ok)throw new Error(`Report data endpoint returned ${response.status}.`);const payload=await response.json();const wrapped=payload&&typeof payload==='object'&&'reportData'in payload?payload.reportData:payload;if(wrapped?.runId!==runId || wrapped.source!==(params.get('source')==='sample'?'sample':'live')) throw new Error('Report does not match this persisted run.');renderReport(wrapped);setStatus(wrapped.source==='sample'?'Persisted fixture - not a live run.':'Persisted run report loaded.');}catch(err){setStatus(err?.message||'Unable to load report data.',true);}}
 async function inspectArtifact(path,kind){const normalized=path.replace(/\\/g,'/');if(!normalized||normalized.startsWith('/')||normalized.split('/').includes('..'))return;const dialog=$('artifactDialog'),body=$('artifactBody');$('artifactTitle').textContent=normalized;body.innerHTML='<div class="artifact-fallback">Retrieving evidence artifact…</div>';dialog.showModal();try{const url=`/api/runs/${encodeURIComponent(currentRunId)}/evidence?path=${encodeURIComponent(normalized)}`;const res=await fetch(url,{headers:{Accept:'*/*'}});if(!res.ok)throw new Error(`Artifact endpoint returned ${res.status}.`);const type=res.headers.get('content-type')||'';if(kind==='image'||type.startsWith('image/')){const blob=await res.blob(),objectUrl=URL.createObjectURL(blob);body.innerHTML=`<img src="${objectUrl}" alt="${esc(normalized)}">`;body.querySelector('img').addEventListener('error',()=>{body.innerHTML=`<div class="artifact-fallback">The artifact response could not be displayed as an image.\n\n${esc(normalized)}</div>`;});}else{const txt=await res.text();body.innerHTML=`<pre>${esc(txt)}</pre>`;}}catch(err){body.innerHTML=`<div class="artifact-fallback"><b>ARTIFACT PREVIEW UNAVAILABLE</b><br>${esc(err?.message||'No persisted artifact endpoint is available.') }<br><br>Path: ${esc(normalized)}<br><br>This case file still retains the structured report evidence above. Artifact retrieval requires the live backend.</div>`;}}
 function openDrawer(){$('reportDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('reportDrawer').setAttribute('aria-hidden','false');}
 function closeDrawer(){$('reportDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('reportDrawer').setAttribute('aria-hidden','true');}
@@ -531,7 +533,16 @@ wireUi();
 const params=new URLSearchParams(location.search);
 const requestedRunId=params.get('runId');
 const requestedSample=params.get('sample');
-if(requestedRunId){setStatus(`Loading persisted report for ${requestedRunId}…`);loadRunReport(requestedRunId);}
+$('reportMain').hidden=true;
+if(params.get('fixture')==='dashboard'){
+  const {detail,events}=createDashboardFixture();
+  if(requestedRunId && requestedRunId!==detail.run.id) setStatus('Unknown dashboard fixture.',true);
+  else {
+    renderReport(buildWebMedicReportData({...detail,events,mode:'sample'}));
+    setStatus('Dashboard fixture - illustrative data only.');
+  }
+}
+else if(requestedRunId){setStatus(`Loading persisted report for ${requestedRunId}…`);loadRunReport(requestedRunId);}
 else if(requestedSample==='001'||requestedSample==='002'){
   const initial=requestedSample==='002'?sampleReport002:sampleReport001;
   renderReport(initial);setStatus(`Preview mode · ${initial.meta.caseId} · illustrative sample data only.`);

@@ -22,6 +22,7 @@ type CheckOutcome = "pass" | "fail" | "unknown";
 type Evidence = { kind: string; path: string };
 type CheckRecord = { name: CheckName; result: CheckOutcome; evidence: Evidence[] };
 type VerifyInput = {
+  build?: () => Promise<void>;
   issue: Issue;
   candidateSha: string;
   url: string;
@@ -179,11 +180,16 @@ async function runUiCheck(input: {
   }
 }
 
-async function runBuild(cwd: string, runDir: string, issueId: string): Promise<CheckRecord> {
+async function runBuild(cwd: string, runDir: string, issueId: string, build?: VerifyInput["build"]): Promise<CheckRecord> {
   const outputPath = join(runDir, "after", safeSegment(issueId), "build.log");
   await mkdir(dirname(outputPath), { recursive: true });
   const logs: string[] = [];
   try {
+    if (build) {
+      await build();
+      await writeFile(outputPath, "Passed TypeScript and Vite inside the owned target container.", "utf8");
+      return { name: "build", result: "pass", evidence: [{ kind: "log", path: posixPath(relative(runDir, outputPath)) }] };
+    }
     // Never invoke the target's package.json scripts. Use only fixed tool entry
     // points from its already-installed, reviewed workspace dependencies.
     const typescriptCli = join(cwd, "node_modules", "typescript", "bin", "tsc");
@@ -204,7 +210,7 @@ async function runBuild(cwd: string, runDir: string, issueId: string): Promise<C
     return { name: "build", result: "pass", evidence: [{ kind: "log", path: posixPath(relative(runDir, outputPath)) }] };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    logs.push(message);
+    logs.push(build ? "Container build failed or unavailable." : message);
     await writeFile(outputPath, logs.join("\n"), "utf8");
     const unavailable = /timed out|ETIMEDOUT|ENOENT|EACCES|cannot find module|module not found/i.test(message);
     return { name: "build", result: unavailable ? "unknown" : "fail", evidence: [{ kind: "log", path: posixPath(relative(runDir, outputPath)) }] };
@@ -278,8 +284,9 @@ export async function verify(input: VerifyInput): Promise<VerificationResult> {
     }));
   }
 
-  const buildResult = await runBuild(cwd, runDir, issue.id);
+  const buildResult = await runBuild(cwd, runDir, issue.id, input.build);
   const testResult = await runPersistenceSmoke(url, runDir, issue.id);
+  if (input.build) await assertCandidate(cwd, input.candidateSha);
   const checks = [...uiResults, buildResult, testResult];
   const result = VerificationResultSchema.parse({
     issueId: issue.id,

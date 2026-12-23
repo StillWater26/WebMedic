@@ -86,7 +86,7 @@ function render() {
       <header class="live-header">
       ${previewMode ? `<div class="pill unknown">${dashboardFixtureMode ? "SHARED DASHBOARD FIXTURE · NOT A LIVE RUN" : "DEMO PREVIEW · SAMPLE DATA · NOT A REAL RUN"}</div>` : ""}
         <a class="brand" href="/">webmedic<span class="brand-dot">.</span></a>
-        <a href="${dashboardFixtureMode ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(run.id)}` : previewMode ? "morning-report.html?sample=001" : `morning-report.html?runId=${encodeURIComponent(run.id)}`}">BACK TO MORNING REPORT ↗</a>
+        <a href="${dashboardFixtureMode ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(run.id)}` : previewMode ? "morning-report.html?sample=001" : `morning-report.html?source=${liveRunDetail?.mode === "fixture" ? "sample" : "live"}&runId=${encodeURIComponent(run.id)}`}">BACK TO MORNING REPORT ↗</a>
       </header>
       <section class="live-welcome">
         <div>
@@ -150,17 +150,19 @@ async function loadVerification(runId: string, issueId: string) {
 
     const sourceDetail = dashboardFixtureData?.detail ?? liveRunDetail;
     if (sourceDetail) {
-      const result = sourceDetail.results.find((item) => item.issueId === issueId);
-      const attempt = sourceDetail.attempts.find((item) => item.issueId === issueId);
+      const result = [...sourceDetail.results].reverse().find((item) => item.issueId === issueId);
+      const attempt = [...sourceDetail.attempts].sort((a, b) => b.attempt - a.attempt).find((item) => item.issueId === issueId);
       const checks = result?.checks ?? [];
       const passed = checks.filter((check) => check.result === "pass").length;
       const failed = checks.filter((check) => check.result === "fail").length;
-      const outcome = deriveWebMedicVerdict(
+      const verdict = deriveWebMedicVerdict(
         { attempted: Boolean(attempt) && attempt?.attempted !== false, applied: attempt?.applied === true, candidateSha: attempt?.candidateSha, diff: attempt?.diff ?? "" },
         { candidateSha: result?.candidateSha, gate: result?.gate, skipped: !result || result.skipped === true, checks },
       );
-      const isFixture = dashboardFixtureMode;
-      const evidenceList = (path: string) => isFixture
+      const status = sourceDetail.issues.find(issue => issue.id === issueId)?.status;
+      const outcome = verdict === "VERIFIED" && status !== "ready_for_review" ? "NEEDS HUMAN REVIEW" : verdict;
+      const isFixture = dashboardFixtureMode || sourceDetail.mode === "fixture";
+      const evidenceList = (path: string) => dashboardFixtureMode
         ? escapeHTML(path)
         : `<a href="${evidenceUrl(runId, path)}" target="_blank" rel="noreferrer">${escapeHTML(path)} ↗</a>`;
       panel.innerHTML = `
@@ -171,7 +173,7 @@ async function loadVerification(runId: string, issueId: string) {
         <div class="live-issues">
           ${checks.map((check) => `<article class="live-issue"><div class="live-issue-top"><strong>${escapeHTML(check.name)}</strong><span class="pill ${check.result === "pass" ? "pass" : check.result === "fail" ? "fail" : "unknown"}">${escapeHTML(check.result.toUpperCase())}</span></div><p>${check.evidence.length ? `Recorded evidence: ${check.evidence.map((item) => evidenceList(item.path)).join(", ")}` : "No evidence path was recorded."}</p></article>`).join("") || `<p>No verification result is recorded for this issue.</p>`}
         </div>
-        <p class="honesty">${isFixture ? "This page uses the same dashboard fixture records as the Main Dashboard and Morning Report." : "This page uses the persisted run detail returned by the API."} A passing quality gate alone does not override a failed check or prove the candidate was applied.</p>
+        <p class="honesty">${isFixture ? "Fixture records only. This is not a live run." : "This page uses the persisted run detail returned by the API."} A passing quality gate alone does not override a failed check or prove the candidate was applied.</p>
       `;
       return;
     }
@@ -224,7 +226,7 @@ async function loadLiveRun(runId: string): Promise<void> {
   const response = await fetch(`/api/runs/${encodeURIComponent(runId)}`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`Run detail API returned ${response.status}.`);
   const detail = await response.json() as DashboardFixture["detail"];
-  if (!detail?.run || !Array.isArray(detail.issues) || !Array.isArray(detail.attempts) || !Array.isArray(detail.results)) {
+  if (!detail?.run || (detail.run.id ?? detail.run.runId) !== runId || !Array.isArray(detail.issues) || !Array.isArray(detail.attempts) || !Array.isArray(detail.results)) {
     throw new Error("Run detail response is missing issues, attempts or verification results.");
   }
   liveRunDetail = detail;

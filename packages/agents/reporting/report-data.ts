@@ -2,8 +2,8 @@ import type { Issue, RepairAttempt, Run, RunEvent, VerificationResult } from "..
 import { WebMedicReportSchema, type WebMedicArtifact, type WebMedicReportData, type WebMedicTask, type WebMedicVerdict } from "./web-schema.ts";
 
 type IssueWithReportFields = Issue & {
-  diagnosis?: Issue["diagnosis"];
-  browserTrace?: Issue["browserTrace"];
+  diagnosis?: Partial<Record<"target" | "finding" | "suspectedCause" | "recommendedAction" | "confidence" | "confidenceBasis" | "agentQuote", string>>;
+  browserTrace?: Array<{ at?: string; event: string; detail?: string }>;
 };
 type AttemptWithReportFields = RepairAttempt & {
   attempted?: boolean;
@@ -16,7 +16,7 @@ type AttemptWithReportFields = RepairAttempt & {
 };
 type CheckWithReportFields = VerificationResult["checks"][number] & { critical?: boolean; detail?: string; issueId?: string };
 type VerdictCheck = { name: string; result: "pass" | "fail" | "unknown"; critical?: boolean; detail?: string; issueId?: string; evidence?: WebMedicArtifact[] };
-type VerificationWithReportFields = VerificationResult & { skipped?: boolean };
+type VerificationWithReportFields = Omit<VerificationResult, "checks"> & { checks: CheckWithReportFields[]; skipped?: boolean };
 
 /**
  * Inputs expected from the orchestration/API layer after records and artifact
@@ -134,7 +134,7 @@ function task(id: string, title: string, note: string, chapterId: "01" | "02" | 
 export function buildWebMedicReportData(source: WebMedicReportSource): WebMedicReportData {
   const issues = source.issues ?? [];
   const attempts = source.attempts ?? [];
-  const results = source.results ?? [];
+  const results = (source.results ?? []).filter((result, index, all) => !all.slice(index + 1).some(next => next.issueId === result.issueId));
   const events = [...(source.events ?? [])].sort((a, b) => a.seq - b.seq);
   const runId = source.run.id;
   const mode = source.mode ?? source.run.mode ?? "live";

@@ -15,12 +15,14 @@ const arr = (value: unknown): RecordLike[] => Array.isArray(value) ? value.map(o
 const str = (value: unknown, fallback = "not recorded") => typeof value === "string" && value.trim() ? value : fallback;
 
 function verifiedIssue(issue: RecordLike, results: RecordLike[], attempts: RecordLike[]): boolean {
-  const result = results.find((item) => item.issueId === issue.id);
+  const result = [...results].reverse().find((item) => item.issueId === issue.id);
   const latest = attempts.filter((item) => item.issueId === issue.id).sort((a, b) => Number(b.attempt ?? 0) - Number(a.attempt ?? 0))[0];
   const checks = arr(result?.checks);
   const names = new Set(checks.map((check) => str(check.name, "").toLowerCase()));
   return result?.gate === "pass" && checks.length >= REQUIRED.length &&
     REQUIRED.every((name) => names.has(name)) && checks.every((check) => check.result === "pass") &&
+    typeof latest?.diffPath === "string" && Boolean(latest.diffPath.trim()) &&
+    latest.applied !== false && latest.attempted !== false && result?.skipped !== true &&
     Boolean(latest?.candidateSha) && latest?.candidateSha === result?.candidateSha &&
     latest?.deferred !== true && !latest?.error &&
     !["deferred", "needs_review", "gate_pending", "repairing", "verifying"].includes(str(issue.status, "").toLowerCase());

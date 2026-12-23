@@ -1,11 +1,12 @@
-import type { Issue, RepairAttempt, Run, RunEvent, VerificationResult } from "../../../packages/contracts/index.ts";
+import type { WebMedicReportSource } from "../../../packages/agents/reporting/report-data.ts";
+import type { Issue, Run, RunEvent, VerificationResult } from "../../../packages/contracts/index.ts";
 
 export type DashboardRun = Run & { id?: string; runId?: string; status?: string; createdAt?: string };
 export type DashboardRunDetail = {
   run: DashboardRun;
-  issues: Issue[];
-  attempts: RepairAttempt[];
-  results: VerificationResult[];
+  issues: WebMedicReportSource["issues"];
+  attempts: WebMedicReportSource["attempts"];
+  results: WebMedicReportSource["results"];
   mode: "live" | "fixture";
 };
 export type DashboardFixture = {

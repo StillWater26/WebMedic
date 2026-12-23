@@ -18,7 +18,7 @@ type ViewState = {
   notice: string;
 };
 
-function loadDashboardFixture(reason: string): void {
+function loadDashboardFixture(): void {
   const fixture = createDashboardFixture();
   state.runs = [fixture.run];
   state.selectedId = runIdOf(fixture.run);
@@ -27,7 +27,7 @@ function loadDashboardFixture(reason: string): void {
   state.reportReady = false;
   state.loading = false;
   state.error = "";
-  state.notice = `DEMO DATA — API unavailable (${reason}). This is illustrative fixture data, not a live run.`;
+  state.notice = `DEMO DATA — explicit preview. This is illustrative fixture data, not a live run.`;
   render();
 }
 
@@ -82,7 +82,10 @@ function safeExternalUrl(value: unknown): string | undefined {
   } catch { return undefined; }
 }
 function unresolvedIssues(detail: RunDetail): Issue[] {
-  return detail.issues.filter((issue) => !isIssueVerified(issue, detail.results, detail.attempts));
+  return detail.issues.filter(issue => {
+    const latest = detail.attempts.filter(a => a.issueId === issue.id).sort((a,b) => b.attempt-a.attempt)[0];
+    return !latest?.applied || !latest.diff?.trim() || !isIssueVerified(issue, detail.results, detail.attempts);
+  });
 }
 function renderEmpty(title: string, body: string, canStart = false): void {
   root!.innerHTML = `<main class="p3-shell"><h1>WebMedic<span>.</span></h1><section class="p3-empty"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions"><button id="retry" class="secondary">Retry</button>${canStart ? `<button id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}</div></section></main>`;
@@ -111,7 +114,7 @@ function render(): void {
   const gate = gates.some((g) => /fail|blocked/i.test(g)) ? "FAILED" : gates.some((g) => /pass|verified/i.test(g)) && !openIssues.length ? "PASSED" : "NEEDS REVIEW";
   const live = detail.mode === "live";
   const latest = [...state.events].slice(-9).reverse();
-  const candidate = detail.attempts.find((a) => a.candidateSha)?.candidateSha ?? detail.results.find((r) => r.candidateSha)?.candidateSha ?? "—";
+  const candidate = detail.attempts.at(-1)?.candidateSha ?? "—";
   const stages = [
     { name: "UX SCOUT", match: /scout|ux/i },
     { name: "DIAGNOSTICIAN", match: /diagnos|investigat/i },
@@ -145,7 +148,7 @@ function render(): void {
       <section class="telemetry-strip"><div class="metric"><span>ISSUES DETECTED</span><strong>${detail.issues.length}</strong></div><div class="metric"><span>VERIFIED FIXES</span><strong>${verified}</strong></div><div class="metric"><span>CHECKS PASSED</span><strong>${passedChecks}<i> / ${checks.length}</i></strong><small>${failedChecks} failed</small></div><div class="metric"><span>QUALITY GATE</span><strong class="gate-${gate === "PASSED" ? "pass" : gate === "FAILED" ? "fail" : "pending"}">${gate}</strong></div></section>
       <section class="ledger-section"><div class="section-title"><div><span class="eyebrow">DETECTED ISSUES / VERIFICATION EVIDENCE</span><h2>Issue & verification ledger</h2></div><span>${detail.issues.length} ISSUE(S) · ${checks.length} CHECK(S)</span></div>
         <div class="table-frame"><table class="ledger-table"><thead><tr><th>ISSUE</th><th>SEVERITY</th><th>CANDIDATE</th><th>CHECK</th><th>RESULT</th><th>ARTIFACT</th></tr></thead><tbody>
-        ${detail.issues.map((issue) => { const attempts=detail.attempts.filter(a=>a.issueId===issue.id); const sha=attempts.find(a=>a.candidateSha)?.candidateSha ?? "—"; const issueChecks=detail.results.filter(r=>r.issueId===issue.id).flatMap(r=>rows(r.checks)); return issueChecks.length ? issueChecks.map((check) => `<tr><td><strong>${escapeHtml(issue.id)}</strong><small>${escapeHtml(issue.title ?? "Untitled issue")}</small></td><td>${escapeHtml(issue.severity ?? "—")}</td><td><code title="${escapeHtml(sha)}">${escapeHtml(String(sha).slice(0,7))}</code><button class="copy-inline" data-copy="${escapeHtml(sha)}" aria-label="Copy candidate hash">⧉</button></td><td>${escapeHtml(check.name)}</td><td><span class="result ${statusClass(check.result)}">${escapeHtml(check.result)}</span></td><td><button class="text-action artifact-open" data-kind="${escapeHtml(rows(check.evidence)[0]?.kind ?? "log")}" data-path="${escapeHtml(rows(check.evidence)[0]?.path ?? "No artifact path recorded")}">VIEW ARTIFACT ↗</button></td></tr>`).join("") : `<tr><td><strong>${escapeHtml(issue.id)}</strong><small>${escapeHtml(issue.title ?? "Untitled issue")}</small></td><td>${escapeHtml(issue.severity ?? "—")}</td><td><code>${escapeHtml(String(sha).slice(0,7))}</code></td><td colspan="3">No verification checks recorded</td></tr>`; }).join("") || `<tr><td colspan="6" class="empty-table">No issues have been recorded for this run.</td></tr>`}
+        ${detail.issues.map((issue) => { const sha=detail.attempts.filter(a=>a.issueId===issue.id).sort((a,b)=>b.attempt-a.attempt)[0]?.candidateSha ?? "—"; const issueChecks=rows(detail.results.filter(r=>r.issueId===issue.id && r.candidateSha===sha).at(-1)?.checks); return issueChecks.length ? issueChecks.map((check) => `<tr><td><strong>${escapeHtml(issue.id)}</strong><small>${escapeHtml(issue.title ?? "Untitled issue")}</small></td><td>${escapeHtml(issue.severity ?? "—")}</td><td><code title="${escapeHtml(sha)}">${escapeHtml(String(sha).slice(0,7))}</code><button class="copy-inline" data-copy="${escapeHtml(sha)}" aria-label="Copy candidate hash">⧉</button></td><td>${escapeHtml(check.name)}</td><td><span class="result ${statusClass(check.result)}">${escapeHtml(check.result)}</span></td><td><button class="text-action artifact-open" data-kind="${escapeHtml(rows(check.evidence)[0]?.kind ?? "log")}" data-path="${escapeHtml(rows(check.evidence)[0]?.path ?? "No artifact path recorded")}">VIEW ARTIFACT ↗</button></td></tr>`).join("") : `<tr><td><strong>${escapeHtml(issue.id)}</strong><small>${escapeHtml(issue.title ?? "Untitled issue")}</small></td><td>${escapeHtml(issue.severity ?? "—")}</td><td><code>${escapeHtml(String(sha).slice(0,7))}</code></td><td colspan="3">No verification checks recorded</td></tr>`; }).join("") || `<tr><td colspan="6" class="empty-table">No issues have been recorded for this run.</td></tr>`}
         </tbody></table></div>
       </section>
       <section class="bottom-grid"><div class="panel compact-panel"><div class="panel-heading"><div><span class="eyebrow">RUN ACTIVITY</span><h2>Persisted event log</h2></div><span>${state.events.length} EVENTS</span></div><div class="event-list">${state.events.slice(-6).reverse().map(e=>`<div><time>${escapeHtml(formatDate(e.at))}</time><strong>${escapeHtml(e.type)}</strong><p>${escapeHtml(e.message)}</p></div>`).join("") || "No events recorded."}</div></div><div class="panel compact-panel"><div class="panel-heading"><div><span class="eyebrow">HANDOVER</span><h2>Human review</h2></div><span class="result ${gate === "PASSED" ? "pass" : gate === "FAILED" ? "fail" : "pending"}">${gate}</span></div><p class="handover-copy">${openIssues.length ? `${openIssues.length} issue(s) remain unverified and require human attention.` : "No unresolved issue records. Confirm the quality gate before release."}</p>${detail.results.map(r=>{const url=safeExternalUrl(r.prUrl);return `<p class="pr-line">${escapeHtml(r.issueId)} · ${url?`<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">OPEN DRAFT PR ↗</a>`:"No draft PR recorded"}</p>`}).join("")}<button id="download-report" class="button-quiet" ${state.reportReady?"":"disabled"}>DOWNLOAD MORNING REPORT ↓</button></div></section>
@@ -158,13 +161,13 @@ function render(): void {
   root!.querySelector<HTMLButtonElement>("#refresh-run")?.addEventListener("click", () => void refreshAll());
   root!.querySelector<HTMLButtonElement>("#open-morning-report")?.addEventListener("click", () => {
     if (!state.selectedId || !state.detail) return;
-    window.location.href = state.detail.mode === "fixture"
+    window.location.href = new URLSearchParams(location.search).get("fixture") === "dashboard"
       ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(state.selectedId)}`
-      : `morning-report.html?runId=${encodeURIComponent(state.selectedId)}`;
+      : `morning-report.html?source=${state.detail.mode === "fixture" ? "sample" : "live"}&runId=${encodeURIComponent(state.selectedId)}`;
   });
   root!.querySelector<HTMLButtonElement>("#open-verification")?.addEventListener("click", () => {
     if (!state.selectedId || !state.detail) return;
-    window.location.href = state.detail.mode === "fixture"
+    window.location.href = new URLSearchParams(location.search).get("fixture") === "dashboard"
       ? `verification.html?fixture=dashboard&runId=${encodeURIComponent(state.selectedId)}`
       : `verification.html?runId=${encodeURIComponent(state.selectedId)}`;
   });
@@ -175,6 +178,14 @@ function render(): void {
     const modal=root!.querySelector<HTMLElement>("#artifact-modal")!; const body=root!.querySelector<HTMLElement>("#modal-body")!; const path=button.dataset.path ?? ""; const kind=button.dataset.kind ?? "artifact";
     root!.querySelector<HTMLElement>("#modal-title")!.textContent=path.split("/").pop() || "Artifact preview";
     body.innerHTML=`<div class="artifact-placeholder"><span class="artifact-symbol">${kind.toLowerCase()==="screenshot"?"▧":"≡"}</span><strong>${escapeHtml(kind.toUpperCase())} PREVIEW</strong><code>${escapeHtml(path)}</code><p>${detail.mode === "fixture" ? "This fixture references an illustrative artifact. No binary file is attached to the local sample." : "Artifact preview is not available inline for this record. Use the persisted artifact endpoint when provided by the API."}</p></div>`;
+    if (kind.toLowerCase()==="screenshot" && new URLSearchParams(location.search).get("fixture")!=="dashboard") {
+      const image = new Image();
+      image.alt = "Recorded screenshot for " + state.selectedId;
+      image.style.maxWidth = "100%";
+      image.onerror = () => { image.alt = "Screenshot unavailable"; };
+      image.src = apiPath(state.selectedId, "/evidence") + "?path=" + encodeURIComponent(path);
+      body.replaceChildren(image);
+    }
     modal.hidden=false;
   }));
   root!.querySelectorAll<HTMLElement>("[data-close-modal]").forEach(el=>el.addEventListener("click",()=>{root!.querySelector<HTMLElement>("#artifact-modal")!.hidden=true;}));
@@ -201,12 +212,19 @@ function simulateRun(): void {
 }
 
 async function loadRuns(): Promise<void> {
+  if (new URLSearchParams(location.search).get("fixture") === "dashboard") return loadDashboardFixture();
   try {
     state.error = "";
     state.loading = true;
     const list = await request<DashboardRun[]>("/api/runs");
     if (!Array.isArray(list)) throw new Error("GET /runs did not return a run array.");
     state.runs = list;
+    state.loading = false;
+    if (!state.selectedId) {
+      const requested = new URLSearchParams(location.search).get("runId");
+      if (requested && !list.some(run => runIdOf(run) === requested)) throw new Error("Requested run unavailable");
+      state.selectedId = requested ?? "";
+    }
     if (!state.selectedId || !list.some((run) => runIdOf(run) === state.selectedId)) {
       state.selectedId = list.length ? runIdOf(list[0]) : "";
     }
@@ -214,8 +232,9 @@ async function loadRuns(): Promise<void> {
     else { state.detail = undefined; render(); }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to load runs.";
-    // Keep the dashboard usable for local UI review when the orchestration API is offline.
-    loadDashboardFixture(message);
+    state.loading = false;
+    state.error = message;
+    render();
   } finally {
     state.loading = false;
   }
@@ -224,11 +243,13 @@ async function loadRuns(): Promise<void> {
 async function loadSelectedRun(renderOnError = true): Promise<void> {
   if (!state.selectedId) { render(); return; }
   try {
+    const selected = state.selectedId;
     const [detail, events] = await Promise.all([
       request<RunDetail>(apiPath(state.selectedId)),
       request<RunEvent[]>(apiPath(state.selectedId, "/events")),
     ]);
-    if (!detail?.run || !Array.isArray(detail.issues) || !Array.isArray(detail.attempts) || !Array.isArray(detail.results)) {
+    if (selected !== state.selectedId) return;
+    if (!detail?.run || runIdOf(detail.run) !== selected || !Array.isArray(detail.issues) || !Array.isArray(detail.attempts) || !Array.isArray(detail.results)) {
       throw new Error("GET /runs/:id returned an invalid detail payload.");
     }
     state.detail = detail;

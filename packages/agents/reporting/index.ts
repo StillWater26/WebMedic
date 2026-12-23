@@ -60,6 +60,8 @@ function isVerified(issue: Row, result: Row, attempts: Row[]): boolean {
   const blocked = ["deferred", "needs_review", "gate_pending", "repairing", "verifying"].includes(text(issue.status, "").toLowerCase());
   return !blocked && result.gate === "pass" && checks.length >= REQUIRED_CHECKS.length &&
     REQUIRED_CHECKS.every((name) => names.has(name)) && checks.every((check) => check.result === "pass") &&
+    typeof latest?.diffPath === "string" && Boolean(latest.diffPath.trim()) &&
+    latest.applied !== false && latest.attempted !== false && result?.skipped !== true &&
     Boolean(latest?.candidateSha) && latest?.candidateSha === result.candidateSha &&
     latest?.deferred !== true && !latest?.error;
 }
@@ -79,7 +81,8 @@ export function renderReport(input: Input): string {
   const end = input.shift?.endUtc ?? run.finishedAt ?? run.endUtc;
   const verifiedResults = results.filter((result) => {
     const issue = issues.find((item) => item.id === result.issueId);
-    return issue ? isVerified(issue, result, attempts) : false;
+    const latest = [...results].reverse().find((item) => item.issueId === result.issueId);
+    return issue && latest === result && isVerified(issue, result, attempts);
   });
   const verifiedIds = new Set(verifiedResults.map((item) => item.issueId));
   const pendingActions = issues.filter((issue) => !verifiedIds.has(issue.id));
@@ -125,7 +128,7 @@ export function renderReport(input: Input): string {
   } else {
     if (!pendingActions.length && failedChecks.length) lines.push("Review the failed or incomplete verification checks below.", "");
     for (const issue of pendingActions) {
-      const result = results.find((item) => item.issueId === issue.id);
+      const result = [...results].reverse().find((item) => item.issueId === issue.id);
       const attempt = latestAttempt(attempts, text(issue.id, ""));
       lines.push(`- **${md(issue.title ?? `Issue ${issue.id}`)}** — ${md(issue.status)}; gate: **${md(result?.gate ?? "not run")}**; latest candidate: \`${md(attempt?.candidateSha ?? "none") }\`.`);
     }
