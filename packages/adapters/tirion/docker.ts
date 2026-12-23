@@ -7,6 +7,7 @@ import {
   createTirionAdapter,
   RuntimeCleanupError,
   type IdentifiedAdapter,
+  type Runtime,
 } from "./index.ts";
 import type { Capture } from "./result.ts";
 
@@ -49,8 +50,20 @@ function start(
 // This runner has no route to a real provider. The Ollama-compatible fixture
 // shares the CLI's private loopback interface and returns a fixed tool call.
 export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
-  return createTirionAdapter({
-    source: "fixture",
+  return createTirionAdapter(dockerRuntime(binary));
+}
+
+export function isolatedProvider(record: string) {
+  const [id, running, network, image] = record.trim().split(" ");
+  if (!/^[a-f0-9]{64}$/.test(id) || running !== "true" || network !== "none" ||
+      !/^ollama\/ollama[:@]/.test(image))
+    throw Error("Expected a running network-disabled Ollama container");
+  return id;
+}
+
+export function dockerRuntime(binary: string, model?: string): Runtime {
+  return {
+    source: model ? "live" : "fixture",
     async execute(directory, args, prompt, signal) {
       const css = await readFile(join(directory, "style.css"), { signal });
       if (createHash("sha256").update(css).digest("hex") !== pinnedCss)
@@ -71,6 +84,16 @@ export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
         throw new Error("Unsupported worker");
       const name = "webmedic-tirion-" + randomUUID();
       const cwd = dirname(directory);
+      const provider = "webmedic-ollama";
+      let network = "none";
+      if (model) {
+        const id = isolatedProvider(await command("docker", [
+          "inspect", "--type", "container", "--format",
+          "{{.Id}} {{.State.Running}} {{.HostConfig.NetworkMode}} {{.Config.Image}}", provider,
+        ], cwd, signal));
+        await command("docker", ["exec", id, "ollama", "show", model], cwd, signal);
+        network = "container:" + id;
+      }
       try {
         await command(
           "docker",
@@ -80,7 +103,7 @@ export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
             "--name",
             name,
             "--interactive",
-            "--network=none",
+            "--network=" + network,
             "--read-only",
             "--user",
             uid + ":" + gid,
@@ -94,8 +117,7 @@ export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
             `/home/node:uid=${uid},gid=${gid},mode=700,size=64m`,
             "--mount",
             `type=bind,src=${cli},dst=/usr/local/bin/tirion,readonly`,
-            "--mount",
-            `type=bind,src=${fixture},dst=/provider.ts,readonly`,
+            ...(model ? [] : ["--mount", `type=bind,src=${fixture},dst=/provider.ts,readonly`]),
             "--mount",
             `type=bind,src=${directory},dst=/target`,
             "--workdir",
@@ -107,10 +129,9 @@ export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
             "--env",
             "TIRION_BUILD_PROVIDER_PROFILE=ollama",
             "--env",
-            "TIRION_BUILD_BASE_MODEL=fixture",
+            "TIRION_BUILD_BASE_MODEL=" + (model ?? "fixture"),
             "node:24.24.0-bookworm-slim",
-            "node",
-            "/provider.ts",
+            ...(model ? ["/usr/local/bin/tirion"] : ["node", "/provider.ts"]),
             ...args,
           ],
           cwd,
@@ -137,5 +158,5 @@ export function createOfflineTirionAdapter(binary: string): IdentifiedAdapter {
         }
       }
     },
-  });
+  };
 }

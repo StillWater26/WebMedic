@@ -223,3 +223,26 @@ export function createMockTirionAdapter(
     },
   });
 }
+
+// The worker may opt in only to a pre-provisioned, network-disabled Ollama
+// container. No host API keys, paid provider fallback, pull or auto-start.
+export function localConfig(env: NodeJS.ProcessEnv) {
+  const binary = env.TIRION_BIN;
+  const model = env.WEBMEDIC_OLLAMA_MODEL;
+  if (env.WEBMEDIC_FREE_ACCESS_CONFIRMED !== "true" ||
+      !binary?.startsWith("/") || binary.includes(",") ||
+      !model || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,70}:[a-zA-Z0-9_.-]{1,40}$/.test(model) ||
+      /cloud|fixture/i.test(model)) return;
+  return {binary, model};
+}
+
+const local = localConfig(process.env);
+export const liveAdapter = local && process.platform === "linux"
+  ? createTirionAdapter({
+      source: "live",
+      async execute(...args) {
+        const { dockerRuntime } = await import("./docker.ts");
+        return dockerRuntime(local.binary, local.model).execute(...args);
+      },
+    })
+  : undefined;
