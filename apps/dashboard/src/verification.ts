@@ -1,3 +1,4 @@
+import { visibleRuns } from "./run-history.ts";
 import { z } from "zod";
 import { Run as RunSchema, Issue as IssueSchema, RepairAttempt, VerificationResult } from "../../../packages/contracts/index.ts";
 import { persistedRunId } from "./api.ts";
@@ -172,11 +173,11 @@ function loadVerification(runId: string, issueId: string) {
       panel.innerHTML = `
         <p class="eyebrow">INDEPENDENT VERIFICATION RESULT · ${isFixture ? "DEMO DATA" : "PERSISTED RUN RECORDS"}</p>
         <div class="live-section-heading"><h2>Outcome: <span>${outcome}</span></h2><span>${passed} passed · ${failed} failed · ${checks.length - passed - failed} unknown</span></div>
-        <p>${isFixture ? "Sample candidate" : "Candidate"}: <code>${escapeHTML(result?.candidateSha ?? attempt?.candidateSha ?? "Not recorded")}</code></p>
+        ${isFixture ? "" : `<p>Candidate <code>${escapeHTML(result?.candidateSha ?? attempt?.candidateSha ?? "Not recorded")}</code></p>`}
         <span class="pill ${failed ? "fail" : outcome === "VERIFIED" ? "pass" : "unknown"}">QUALITY GATE: ${escapeHTML((result?.gate ?? "unknown").toUpperCase())}</span>
         <p class="honesty">${isFixture ? "These checks are simulated. This demo has no applied repair or verified candidate commit." : !attempt?.applied || !attempt.diff?.trim() ? "Missing evidence of an applied change. The checks alone cannot verify a repair." : result?.candidateSha !== attempt.candidateSha ? "No matching verification result for this candidate." : "Review the checks and candidate quality gate together."}</p>
         <div class="live-issues">
-          ${checks.map((check) => `<article class="live-issue"><div class="live-issue-top"><strong>${escapeHTML(check.name)}</strong><span class="pill ${check.result === "pass" ? "pass" : check.result === "fail" ? "fail" : "unknown"}">${escapeHTML(check.result.toUpperCase())}</span></div><p>${check.evidence.length ? `Recorded evidence: ${check.evidence.map((item) => evidenceList(item.path)).join(", ")}` : "No attachment"}</p></article>`).join("") || `<p>No verification result is recorded for this issue.</p>`}
+          ${checks.map((check) => `<article class="live-issue"><div class="live-issue-top"><strong>${escapeHTML(check.name)}</strong><span class="pill ${check.result === "pass" ? "pass" : check.result === "fail" ? "fail" : "unknown"}">${escapeHTML(check.result.toUpperCase())}</span></div><p>${isFixture ? "Simulated check" : check.evidence.length ? `Recorded evidence: ${check.evidence.map((item) => evidenceList(item.path)).join(", ")}` : "No attachment"}</p></article>`).join("") || `<p>No verification result is recorded for this issue.</p>`}
         </div>
 
       `;
@@ -271,8 +272,12 @@ async function start() {
     const response = await fetch("/api/runs", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`Run API returned ${response.status}`);
     const rows = await response.json() as Array<{ id?: string; runId?: string }>;
-    const firstId = rows[0]?.id ?? rows[0]?.runId;
-    if (!firstId) throw new Error("No persisted runs were returned by the API.");
+    const [first] = await visibleRuns(rows);
+    const firstId = first?.id ?? first?.runId;
+    if (!firstId) {
+      app.innerHTML = '<main class="live-shell"><header class="live-header"><a class="brand" href="/">webmedic.</a></header><section class="live-panel"><p class="eyebrow">REPAIR VERIFICATION</p><h1>Awaiting a live run</h1><p>Once a run starts, its checks and evidence will appear here.</p><a href="/">Back to dashboard ↗</a></section></main>';
+      return;
+    }
     await loadLiveRun(firstId);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Live verification is unavailable.";
