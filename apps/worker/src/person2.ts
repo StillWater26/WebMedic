@@ -1,3 +1,4 @@
+import { inspect } from "../../../packages/adapters/github/index.ts";
 import { dirname } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
@@ -66,22 +67,95 @@ export async function person2(db: Store, options: Options = {}): Promise<Lane> {
   const active = new Map<string, { handle: Workspace; checks?: unknown }>();
   return {
     requiresProvider,
-    async prepareTarget({ runId, project, baseSha }) {
+    async prepareTarget({ runId, project, baseSha, resumeSha }) {
       if (active.has(runId) || baseSha !== workspace.demoSha)
         throw Error("P2 requires the pinned demo");
       let container = "";
-      const execute: Command = (tool, args, cwd, signal) => {
+      let containerId: string | undefined;
+      const execute: Command = async (tool, args, cwd, signal) => {
         if (tool === "docker" && args[0] === "create" && args[1] === "--name")
           container = args[2];
-        return command(tool, args, cwd, signal);
+        const output = await command(tool, args, cwd, signal);
+        if (
+          tool === "docker" &&
+          args[0] === "create" &&
+          /^[a-f0-9]{64}$/.test(output)
+        )
+          containerId = output;
+        return output;
       };
-      const handle: Workspace = await workspace.prepareWorkspace(
-        project,
-        baseSha,
-        { execute },
-      );
+      let handle: Workspace;
+      if (resumeSha) {
+        const job = db.get(runId);
+        const saved = job?.attempts.at(-1);
+        if (
+          !job?.cwd ||
+          job.mode !== "live" ||
+          job.run.status !== "running" ||
+          job.run.baseSha !== baseSha ||
+          job.project.repo !== project.repo ||
+          !job.containerId ||
+          !/^[a-f0-9]{64}$/.test(job.containerId) ||
+          saved?.baseSha !== baseSha ||
+          saved.issueId !== job.issues[0]?.id ||
+          saved.candidateSha !== resumeSha ||
+          inspect(job) !== resumeSha
+        )
+          throw Error("Cannot recover untrusted candidate");
+        const cwd = job.cwd;
+        containerId = job.containerId;
+        const owned = containerId;
+        const info = await command(
+          "docker",
+          [
+            "inspect",
+            "--type",
+            "container",
+            "--format",
+            "{{json .HostConfig.Mounts}}",
+            owned,
+          ],
+          cwd,
+          AbortSignal.timeout(10000),
+        );
+        const mounts = z
+          .array(
+            z.object({
+              Type: z.literal("bind"),
+              Source: z.literal(cwd),
+              Target: z.literal("/app"),
+              ReadOnly: z.literal(true),
+            }),
+          )
+          .length(1);
+        mounts.parse(JSON.parse(info));
+        // Verification only. Never issue another workspace repair capability.
+        container = owned;
+        handle = {
+          directory: cwd,
+          baseSha,
+          targetUrl: "",
+          async cleanup() {
+            await command(
+              "docker",
+              ["rm", "--force", "--volumes", owned],
+              cwd,
+              AbortSignal.timeout(15000),
+            );
+          },
+        };
+      } else {
+        handle = await workspace.prepareWorkspace(project, baseSha, {
+          execute,
+        });
+      }
+      const ownsTarget = () =>
+        active.get(runId)?.handle === handle &&
+        (/^webmedic-[a-f0-9-]{36}$/.test(container) ||
+          container === containerId);
       active.set(runId, { handle });
       return {
+        containerId,
         cwd: handle.directory,
         url: handle.targetUrl,
         async close() {
@@ -92,20 +166,28 @@ export async function person2(db: Store, options: Options = {}): Promise<Lane> {
           }
         },
         async build() {
-          if (!/^webmedic-[a-f0-9-]{36}$/.test(container) || active.get(runId)?.handle !== handle)
-            throw Error("No owned container");
+          if (!ownsTarget()) throw Error("No owned container");
           const signal = AbortSignal.timeout(120000);
           for (const args of [
             ["typescript/bin/tsc", "--noEmit"],
-            ["vite/bin/vite.js", "build", "--outDir", "/app/node_modules/.webmedic-dist"],
+            [
+              "vite/bin/vite.js",
+              "build",
+              "--outDir",
+              "/app/node_modules/.webmedic-dist",
+            ],
           ]) {
             const [cli, ...flags] = args;
-            await execute("docker", ["exec", container, "node", "/app/node_modules/" + cli, ...flags], handle.directory, signal);
+            await execute(
+              "docker",
+              ["exec", container, "node", "/app/node_modules/" + cli, ...flags],
+              handle.directory,
+              signal,
+            );
           }
         },
         async restart() {
-          if (!/^webmedic-[a-f0-9-]{36}$/.test(container) || !active.has(runId))
-            throw Error("No owned container");
+          if (!ownsTarget()) throw Error("No owned container");
           const signal = AbortSignal.timeout(120000);
           const docker = (...args: string[]) =>
             execute("docker", args, handle.directory, signal);
@@ -200,7 +282,8 @@ export async function person2(db: Store, options: Options = {}): Promise<Lane> {
           workspace: entry.handle,
           checks: entry.checks,
           runDir,
-          maxModelRequests: 1,
+          // One durable invocation, up to four local model turns for read, edit and completion.
+          maxModelRequests: 4,
           findings: input.findings,
         },
         {

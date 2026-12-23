@@ -37,6 +37,7 @@ export type Job = {
   costMinor: number | null;
   markdown?: string;
   cwd?: string;
+  containerId?: string;
 };
 export class Store {
   db: DatabaseSync;

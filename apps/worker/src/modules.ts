@@ -19,6 +19,7 @@ export type ShiftSummary = {
   evidence: string[];
 };
 export type Target = {
+  containerId?: string;
   cwd: string;
   url: string;
   build?: () => Promise<void>;
@@ -27,7 +28,7 @@ export type Target = {
 };
 export type Modules = {
   prepareTarget: (
-    input: Context & { project: Project; baseSha: string },
+    input: Context & { project: Project; baseSha: string; resumeSha?: string },
   ) => Promise<Target>;
   diagnose: (input: Context & { url: string }) => Promise<Issue[]>;
   repair: (input: {

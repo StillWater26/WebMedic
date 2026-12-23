@@ -345,6 +345,12 @@ test("real Git checks with mock transport reuse one verified draft", async (t) =
   Object.assign(j, db.get(j.run.id));
   assert.equal(j.attempts[0].candidateSha, sha);
   assert.equal(j.requests, 1);
+  const restore = modules.prepareTarget;
+  modules.prepareTarget = async input => {
+    assert.equal(input.baseSha, j.run.baseSha);
+    assert.equal(input.resumeSha, sha);
+    return restore(input);
+  };
   let repeats = 0;
   modules.repair = async () => {
     repeats++;

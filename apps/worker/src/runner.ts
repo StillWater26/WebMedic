@@ -148,11 +148,11 @@ export async function execute(db: Store, j: Job, options: Options) {
       db.save(j, "checks_failed", "Required checks incomplete or failed");
       return;
     }
-    if (j.mode === "live") {
-      if (!options.remote) {
-        db.save(j, "disabled", "Draft publication disabled");
-        return;
-      }
+    if (j.mode === "live" && !options.remote) {
+      db.save(j, "disabled", "Draft publication disabled");
+      if (!options.projectKey) return;
+    }
+    if (j.mode === "live" && options.remote) {
       begin(
         "publish",
         reconcile ? "Reconciling draft" : "Checking verified candidate",
@@ -207,9 +207,12 @@ export async function execute(db: Store, j: Job, options: Options) {
         !j.tasks.some((t) => t.step === "repair2" && t.state === "running") &&
         j.results.length === j.attempts.length &&
         j.results.length &&
-        j.tasks.some((t) => t.step === "publish")
+        j.tasks.some(
+          (t) =>
+            t.step === "publish" || (t.step === "verify" && t.state === "done"),
+        )
       )
-        return decide(true);
+        return decide(j.tasks.some((t) => t.step === "publish"));
       const saved = j.attempts.at(-1)?.candidateSha;
       if (
         saved &&
@@ -218,7 +221,12 @@ export async function execute(db: Store, j: Job, options: Options) {
         j.cwd &&
         inspect(j) === saved
       ) {
-        target = await m.prepareTarget({ ...context, project, baseSha: saved });
+        target = await m.prepareTarget({
+          ...context,
+          project,
+          baseSha,
+          resumeSha: saved,
+        });
         if (target.cwd !== j.cwd || inspect(j) !== saved) throw Error();
         return verify(saved);
       }
@@ -254,6 +262,7 @@ export async function execute(db: Store, j: Job, options: Options) {
     )
       throw Error();
     j.cwd = target.cwd;
+    j.containerId = target.containerId;
     done("prepare", "Target started");
     begin("diagnose", "Testing mobile and desktop checkout");
     queue(
@@ -387,8 +396,13 @@ export async function execute(db: Store, j: Job, options: Options) {
     if (j.mode === "live") {
       const diff = layoutDiff(j, candidateSha);
       const attempt = j.attempts.at(-1)!;
-      if (diff && !j.changes?.some(c => c.candidateSha === candidateSha))
-        (j.changes ??= []).push({ issueId: issue.id, attempt: attempt.attempt, candidateSha, diff });
+      if (diff && !j.changes?.some((c) => c.candidateSha === candidateSha))
+        (j.changes ??= []).push({
+          issueId: issue.id,
+          attempt: attempt.attempt,
+          candidateSha,
+          diff,
+        });
     }
     begin("verify", "Restarting and testing candidate");
     const url = local(await target!.restart());
@@ -409,6 +423,8 @@ export async function execute(db: Store, j: Job, options: Options) {
       v.gate !== "pending"
     )
       throw Error();
+    if (j.mode === "live" && inspect(j) !== candidateSha)
+      throw Error("Checkout changed during verification");
     for (const c of v.checks) c.evidence = evidence(c.evidence);
     j.results.push(v);
     done("verify", "Local checks recorded");
