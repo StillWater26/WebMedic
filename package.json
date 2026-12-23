@@ -20,10 +20,17 @@
     "vite": "^7.3.8"
   },
   "scripts": {
+    "shift": "node apps/worker/src/shift.ts",
+    "api": "node apps/api/src/index.ts",
+    "worker": "node apps/worker/src/index.ts",
+    "fixture": "node apps/worker/src/start-fixture.ts",
+    "test:backend": "node --test tests/backend.test.ts",
+    "check:merged": "npm run check && tsc -p apps/worker/tsconfig.merged.json && eslint apps && npm run smoke:merged",
+    "smoke:merged": "node apps/worker/src/smoke.ts",
     "dev": "vite demo --host 127.0.0.1 --strictPort",
     "build": "tsc && vite build demo",
     "test": "node --test tests/*.test.ts",
-    "lint": "eslint packages tests demo",
+    "lint": "eslint packages tests demo apps/api apps/worker",
     "format": "prettier --write packages tests demo/*.tsx demo/*.css demo/*.html *.json eslint.config.js",
     "check": "npm run build && npm run lint && npm test",
     "baseline": "node tests/baseline.mjs"

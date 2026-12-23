@@ -8,5 +8,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["demo/*.tsx", "packages/**/*.ts", "tests/*.ts"]
+  "include": ["demo/*.tsx", "packages/**/*.ts", "tests/*.ts", "apps/api/**/*.ts", "apps/worker/**/*.ts"]
 }
