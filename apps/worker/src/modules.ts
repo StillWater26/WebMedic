@@ -1,0 +1,90 @@
+import type {
+  Project,
+  Issue,
+  Budget,
+  RepairAttempt,
+  VerificationResult,
+  Report,
+  RunEvent,
+  Run,
+} from "../../../packages/contracts/index.ts";
+type Context = { runId: string; runDir: string };
+export type Finding = { key: string; path: string; message: string };
+export type ShiftSummary = {
+  startUtc: string;
+  endUtc: string;
+  runIds: string[];
+  evidence: string[];
+};
+export type Target = {
+  cwd: string;
+  url: string;
+  restart: () => Promise<string>;
+  close: () => Promise<void>;
+};
+export type Modules = {
+  prepareTarget: (
+    input: Context & { project: Project; baseSha: string },
+  ) => Promise<Target>;
+  diagnose: (input: Context & { url: string }) => Promise<Issue[]>;
+  repair: (input: {
+    findings?: Finding[];
+    issue: Issue;
+    project: Project;
+    cwd: string;
+    baseSha: string;
+    runDir: string;
+    budget: Budget;
+    attempt: number;
+  }) => Promise<{
+    attempt: RepairAttempt;
+    requests: number;
+    costMinor: number | null;
+    deferred: boolean;
+  }>;
+  verify: (input: {
+    issue: Issue;
+    candidateSha: string;
+    url: string;
+    cwd: string;
+    runDir: string;
+  }) => Promise<VerificationResult>;
+  getGate: (input: {
+    projectKey: string;
+    candidateSha: string;
+  }) => Promise<VerificationResult["gate"]>;
+  getFindings: (input: {
+    projectKey: string;
+    candidateSha: string;
+  }) => Promise<Finding[]>;
+  renderReport: (input: {
+    shift?: ShiftSummary;
+    run: Run;
+    report: Report;
+    events: RunEvent[];
+    attempts: RepairAttempt[];
+  }) => string;
+};
+const paths = {
+  getFindings: "adapters/sonar/index",
+  renderReport: "agents/reporting/index",
+  prepareTarget: "workspace/index",
+  diagnose: "agents/ux/run",
+  repair: "agents/repair/index",
+  verify: "agents/verification/index",
+  getGate: "adapters/sonar/index",
+};
+export async function loadModules() {
+  const entries = await Promise.all(
+    Object.entries(paths).map(async ([name, path]) => {
+      const fn = (
+        await import(
+          new URL("../../../packages/" + path + ".ts", import.meta.url).href
+        )
+      )[name];
+      if (typeof fn !== "function") throw Error("Missing " + name);
+      return [name, fn];
+    }),
+  );
+  return Object.fromEntries(entries) as Modules;
+}

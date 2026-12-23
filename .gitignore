@@ -2,5 +2,7 @@ node_modules/
 dist/
 .env*
 !.env.example
-runs/
+runs/*
+!runs/submission/
+!runs/submission/**
 *.sqlite*
