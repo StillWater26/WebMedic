@@ -19,6 +19,7 @@ export type Job = {
   runDir: string;
   issues: Issue[];
   attempts: RepairAttempt[];
+  changes?: { issueId: string; attempt: number; candidateSha: string; diff: string }[];
   results: VerificationResult[];
   events: RunEvent[];
   tasks: AgentTask[];

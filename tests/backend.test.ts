@@ -19,7 +19,7 @@ import sample from "../packages/contracts/fixtures/checkout.json" with { type: "
 import { execute } from "../apps/worker/src/runner.ts";
 import { type Modules, loadModules } from "../apps/worker/src/modules.ts";
 import { api } from "../apps/api/src/index.ts";
-import { reportData } from "../apps/api/src/report-data.ts";
+import { reportData, reportAttempts } from "../apps/api/src/report-data.ts";
 import { fixtures } from "../apps/worker/src/fixture.ts";
 import { publish, required } from "../packages/adapters/github/index.ts";
 
@@ -553,7 +553,7 @@ test("opt-in retry validates cumulative Git diff and reuses the first draft", as
     return git("rev-parse", "HEAD");
   }
   git("init", "-b", "main");
-  j.run.baseSha = commit("body{}");
+  j.run.baseSha = commit("#checkout {\n  bottom: 20px;\n}\n");
   git("switch", "-c", "webmedic/" + j.run.id);
   j.mode = "live";
   j.run.budget.maxAttemptsPerIssue = j.run.budget.maxRequests = 2;
@@ -570,7 +570,7 @@ test("opt-in retry validates cumulative Git diff and reuses the first draft", as
     assert.equal(input.baseSha, git("rev-parse", "HEAD"));
     const r = await fixtures.repair(input);
     r.attempt.attempt = input.attempt;
-    r.attempt.candidateSha = commit("body{padding:" + input.attempt + "px}");
+    r.attempt.candidateSha = commit(input.attempt === 1 ? "#checkout {\n  bottom: 100px;\n}\n" : "/* private text */\nbody{}\n");
     return r;
   };
   modules.getGate = async ({ candidateSha }) =>
@@ -596,6 +596,13 @@ test("opt-in retry validates cumulative Git diff and reuses the first draft", as
     remote: () => remote,
   });
   assert.equal(j.run.status, "completed", JSON.stringify(j.events));
+  const attempts = reportAttempts(db.get(j.run.id)!);
+  assert.match(attempts[0].diff ?? "", /bottom: 100px/);
+  assert.equal(attempts[1].diff, undefined);
+  assert.equal(attempts[1].applied, false);
+  const stale = structuredClone(j);
+  stale.attempts[0].candidateSha = "0".repeat(40);
+  assert.equal(reportAttempts(stale)[0].diff, undefined);
   assert.equal(pushes, 2);
   assert.equal(creates, 1);
   assert.equal(j.requests, 2);
@@ -676,6 +683,7 @@ if (process.env.WEBMEDIC_TEST_P2 === "1")
     await server.listen();
     t.after(() => server.close());
     const url = server.resolvedUrls!.local[0];
+    const builds: string[][] = [];
     let restarts = 0,
       closed = 0;
     const lane = await person2(db, {
@@ -685,6 +693,7 @@ if (process.env.WEBMEDIC_TEST_P2 === "1")
           if (args[0] === "clone") mkdirSync(join(cwd, "target"));
           return args.includes("rev-parse") ? p2.demoSha : "";
         }
+        if (args[0] === "exec") builds.push(args);
         if (args[0] === "restart") restarts++;
         if (args[0] === "rm") closed++;
         if (args[0] === "port") return "127.0.0.1:" + new URL(url).port;
@@ -699,6 +708,7 @@ if (process.env.WEBMEDIC_TEST_P2 === "1")
     });
     try {
       assert.equal(await target.restart(), url);
+      await target.build!();
       const issues = await lane.diagnose({ ...context, url });
       assert.equal(issues.length, 1);
       assert.match(issues[0].title, /#chat/);
@@ -725,6 +735,10 @@ if (process.env.WEBMEDIC_TEST_P2 === "1")
     } finally {
       await target.close();
     }
+    await assert.rejects(target.build!(), /No owned container/);
+    assert.equal(builds.length, 2);
+    assert.deepEqual(builds[0].slice(2), ["node", "/app/node_modules/typescript/bin/tsc", "--noEmit"]);
+    assert.deepEqual(builds[1].slice(-3), ["build", "--outDir", "/tmp/webmedic-dist"]);
     assert.equal(restarts, 1);
     assert.equal(closed, 1);
   });

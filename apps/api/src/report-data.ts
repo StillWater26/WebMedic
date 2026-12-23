@@ -2,6 +2,9 @@ import type { Job } from "../../../packages/storage/index.ts";
 
 type ReportAttempt = Omit<Job["attempts"][number], "error"> & {
   error?: string;
+  applied: boolean;
+  diff?: string;
+  file?: string;
 };
 
 type ReportInput = {
@@ -39,6 +42,20 @@ async function loadReporting(): Promise<Reporting> {
   return reporting as Reporting;
 }
 
+export function reportAttempts(job: Job): ReportAttempt[] {
+  return job.attempts.map(({error, ...attempt}) => {
+    const change = job.mode === "live" && !error && attempt.candidateSha
+      ? job.changes?.find(c => c.issueId === attempt.issueId && c.attempt === attempt.attempt && c.candidateSha === attempt.candidateSha)
+      : undefined;
+    return {
+      ...attempt,
+      applied: Boolean(change?.diff),
+      ...(change?.diff ? { diff: change.diff, file: "style.css" } : {}),
+      ...(error !== undefined ? { error: "Repair attempt failed" } : {}),
+    };
+  });
+}
+
 export async function reportData(
   job: Job,
   load: ReportingLoader = loadReporting,
@@ -58,20 +75,7 @@ export async function reportData(
   const terminal = [...events].reverse().find((e) => e.type === status);
   if (terminal) run.finishedAt = terminal.at;
 
-  const attempts: ReportAttempt[] = job.attempts.map(
-    ({ error, ...attempt }) => ({
-      ...attempt,
-      applied:
-        !error &&
-        !!attempt.candidateSha &&
-        job.results.some(
-          (r) =>
-            r.issueId === attempt.issueId &&
-            r.candidateSha === attempt.candidateSha,
-        ),
-      ...(error !== undefined ? { error: "Repair attempt failed" } : {}),
-    }),
-  );
+  const attempts = reportAttempts(job);
 
   const input: ReportInput = structuredClone({
     run,

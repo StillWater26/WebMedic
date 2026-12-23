@@ -21,6 +21,7 @@ export type ShiftSummary = {
 export type Target = {
   cwd: string;
   url: string;
+  build?: () => Promise<void>;
   restart: () => Promise<string>;
   close: () => Promise<void>;
 };
@@ -45,6 +46,7 @@ export type Modules = {
     deferred: boolean;
   }>;
   verify: (input: {
+    build?: () => Promise<void>;
     issue: Issue;
     candidateSha: string;
     url: string;

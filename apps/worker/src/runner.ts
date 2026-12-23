@@ -12,6 +12,7 @@ import { task, type Job, type Store } from "../../../packages/storage/index.ts";
 import { queue } from "../../../packages/issues/index.ts";
 import {
   inspect,
+  layoutDiff,
   passed,
   publish,
   type Transport,
@@ -383,10 +384,17 @@ export async function execute(db: Store, j: Job, options: Options) {
       cwd = j.cwd!;
     if (j.mode === "live" && inspect(j) !== candidateSha)
       throw Error("Unexpected checkout");
+    if (j.mode === "live") {
+      const diff = layoutDiff(j, candidateSha);
+      const attempt = j.attempts.at(-1)!;
+      if (diff && !j.changes?.some(c => c.candidateSha === candidateSha))
+        (j.changes ??= []).push({ issueId: issue.id, attempt: attempt.attempt, candidateSha, diff });
+    }
     begin("verify", "Restarting and testing candidate");
     const url = local(await target!.restart());
     const v = VerificationResult.parse(
       await m!.verify({
+        build: target!.build,
         issue: structuredClone(issue),
         candidateSha,
         url,

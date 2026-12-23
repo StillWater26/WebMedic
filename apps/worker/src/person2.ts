@@ -91,6 +91,18 @@ export async function person2(db: Store, options: Options = {}): Promise<Lane> {
             active.delete(runId);
           }
         },
+        async build() {
+          if (!/^webmedic-[a-f0-9-]{36}$/.test(container) || active.get(runId)?.handle !== handle)
+            throw Error("No owned container");
+          const signal = AbortSignal.timeout(120000);
+          for (const args of [
+            ["typescript/bin/tsc", "--noEmit"],
+            ["vite/bin/vite.js", "build", "--outDir", "/tmp/webmedic-dist"],
+          ]) {
+            const [cli, ...flags] = args;
+            await execute("docker", ["exec", container, "node", "/app/node_modules/" + cli, ...flags], handle.directory, signal);
+          }
+        },
         async restart() {
           if (!/^webmedic-[a-f0-9-]{36}$/.test(container) || !active.has(runId))
             throw Error("No owned container");

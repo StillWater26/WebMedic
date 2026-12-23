@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { reportData } from "./report-data.ts";
+import { reportData, reportAttempts } from "./report-data.ts";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fixture, openStore, pin, root } from "../../worker/src/config.ts";
@@ -116,7 +116,7 @@ export function api(
       if (!match) return error(404);
       const j = db.get(match[1]);
       if (!j) return error(404);
-      const { run, issues, attempts, results, mode } = j;
+      const { run, issues, results, mode } = j;
       switch (match[2]) {
         case "report-data":
           if (!j.markdown) return error(409);
@@ -144,7 +144,7 @@ export function api(
             return error(404);
           }
         default:
-          return send(200, { run, issues, attempts, results, mode });
+          return send(200, { run, issues, attempts: reportAttempts(j), results, mode });
       }
     } catch {
       return error(503);

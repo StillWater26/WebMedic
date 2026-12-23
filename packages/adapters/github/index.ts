@@ -63,6 +63,22 @@ export function inspect(j: Job) {
     throw Error("Unsafe candidate");
   return sha;
 }
+// Only numeric layout declarations from the inspected commit can reach the UI.
+// Never read a path supplied by a repair agent or forward arbitrary CSS.
+export function layoutDiff(j: Job, sha: string) {
+  const attempt = j.attempts.at(-1);
+  if (!attempt || attempt.candidateSha !== sha || inspect(j) !== sha) return;
+  const patch = git(j.cwd!, [
+    "diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0",
+    attempt.baseSha, sha, "--", "style.css",
+  ]);
+  const lines = patch.split("\n").filter(line => /^[+-]/.test(line) && !/^(--- a|\+\+\+ b)\/style\.css$/.test(line));
+  if (!lines.length || lines.length > 32 || !lines.every(line =>
+    /^[+-][ \t]*(?:bottom|right|left|top|margin(?:-bottom)?|padding(?:-bottom)?|z-index):[ \t]*-?\d{1,4}(?:px|rem|em|%)?;[ \t]*$/.test(line)
+  )) return;
+  return ["--- a/style.css", "+++ b/style.css", ...lines].join("\n");
+}
+
 export async function publish(j: Job, remote: Transport, recover = false) {
   const a = j.attempts.at(-1)!,
     v = j.results.at(-1)!;
