@@ -123,7 +123,7 @@ test("invalid targets, prompt and execution limits fail before invoking the CLI"
     { baseSha: "HEAD" },
     { prompt: " " },
     { timeoutMs: 0 },
-    { timeoutMs: 120001 },
+    { timeoutMs: 300001 },
     { maxModelRequests: 0 },
     { maxModelRequests: 6 },
     { maxModelRequests: 1.5 },

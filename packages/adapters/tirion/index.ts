@@ -32,7 +32,7 @@ export const tirionRequest = z.object({
     .regex(/^[^\0]+$/),
   prompt: z.string().trim().min(1).max(32768),
   maxModelRequests: z.int().min(1).max(5),
-  timeoutMs: z.int().positive().max(120000).default(120000),
+  timeoutMs: z.int().positive().max(300000).default(120000),
   signal: z.instanceof(AbortSignal).optional(),
 });
 

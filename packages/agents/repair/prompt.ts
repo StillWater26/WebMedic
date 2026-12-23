@@ -51,6 +51,7 @@ export function buildRepairPrompt(input: Issue, checks?: Observations) {
   const point = check ? ` at (${check.point.x}, ${check.point.y})` : "";
   return [
     "Repair the mobile shopping cart in style.css only. Read the file before editing it.",
+    "Call read_slice once with path style.css. Then use apply_patch with one search_replace operation, copying the file SHA-256 from the read into expected_sha256. Match a unique declaration including indentation. Finish with a brief summary after the edit.",
     `At ${width}x${height} on /cart, #chat receives the tap intended for #checkout${point}.`,
     "Reproduction: open a product, add it to the cart, reload the cart, then tap Checkout.",
     "Make a minimal mobile CSS spacing or positioning change so the two controls no longer overlap.",

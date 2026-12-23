@@ -83,7 +83,7 @@ const config = z.object({
   issue: Issue,
   project: Project,
   runDir: z.string().min(1),
-  timeoutMs: z.int().positive().max(120000).default(120000),
+  timeoutMs: z.int().positive().max(300000).default(300000),
   maxModelRequests: z.int().positive().max(5).default(3),
   signal: z.instanceof(AbortSignal).optional(),
 });

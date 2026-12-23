@@ -20,7 +20,7 @@ else console.log(result.error);
 
 - Supply the pinned base SHA, original UTF-8 `style.css`, a prompt without
   secrets, and a per-turn limit from 1 to 5. Optional `timeoutMs` defaults to
-  120000 and can only shorten the deadline. An optional `signal` cancels the call.
+  120000. The repair agent requests 300000 ms, the maximum. An optional `signal` cancels the call.
 - `createMockTirionAdapter(replacement?)` exercises patch generation without
   Docker or Tirion. Omit the replacement to test an empty result.
 - `createOfflineTirionAdapter(binary)` in `docker.ts` verifies the pinned CSS
