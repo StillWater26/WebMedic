@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import { stat } from "node:fs/promises";
 import {
   demoProject,
@@ -21,14 +23,23 @@ try {
   const app = await start(workspace.targetUrl);
   try {
     controller.signal.throwIfAborted();
-    const report = await diagnose(app.browser, app.journey);
+    const runId = randomUUID();
+    const report = await diagnose(app.browser, app.journey, { runId });
+    assert.equal(report.runId, runId);
     assert.deepEqual(
       report.checks.map((check) => check.receiver),
       ["#chat", "#checkout"],
     );
     assert.equal(report.issues.length, 1);
     assert.equal(report.issues[0].severity, "high");
-    console.log("Baseline reproduced", report.directory);
+    assert.equal(report.issues[0].runId, runId);
+    for (const { path } of report.issues[0].evidence) {
+      assert.ok((await stat(join(report.directory, path))).size);
+    }
+    console.log(
+      "Baseline reproduced",
+      join(report.directory, report.issuesPath),
+    );
   } finally {
     await app.close();
   }

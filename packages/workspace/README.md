@@ -28,7 +28,9 @@ const workspace = await prepareWorkspace(project, run.baseSha, {
   timeoutMs: 120_000,
 });
 try {
-  const report = await diagnose(browser, checkout(workspace.targetUrl));
+  const report = await diagnose(browser, checkout(workspace.targetUrl), {
+    runId: run.id,
+  });
   // Keep workspace.directory and the URL alive until verification and
   // any required publishing finish. The worker owns the browser.
 } finally {
@@ -41,7 +43,7 @@ The only approved repository is `https://github.com/StillWater26/webmedic-target
 on `main` with profile `vite-react`. Supply a lowercase 40-character commit
 SHA reachable from the cloned remote branch. The checkout has a detached HEAD.
 The worker is responsible for selecting the run's project and trusted revision.
-The existing UX agent still assigns its own run ID (M3).
+See the [UX worker interface](../../UX-AGENT.md) for evidence paths and errors.
 
 The startup deadline covers cloning, checkout, container creation, dependency
 installation and readiness. The application runs as the image's unprivileged
@@ -60,3 +62,18 @@ is failed, timeout or cancelled. Inspect `cause` locally for diagnostics.
 A simultaneous startup and cleanup failure preserves both in an AggregateError.
 The manager has no persistent crash recovery. A hard-killed worker may leave
 a webmedic-prefixed Docker container and temporary directory for reconciliation.
+
+## Planned Person 3 handoff
+
+The current runner covers diagnosis. Person 3's verifier at `6246ab6` accepts
+`verify({ issue, candidateSha, url, cwd, runDir })`. Pass a clean candidate checkout
+at the exact full SHA. The URL must serve that checkout. Use the diagnosis run
+directory for persistent evidence. P1 owns cleanup after verification and any
+required publication.
+
+M2's host checkout lacks the installed dependencies. Its app container hides
+Git metadata and mounts source read-only. For verification, plan a separate
+isolated environment containing Git, Chromium, trusted verifier code and the
+locked dependencies under `cwd/node_modules`. Allow temporary build output
+and resolve the URL from inside the verifier. Keep the verifier signature unchanged.
+No candidate creation or verification runtime is implemented in M2.
