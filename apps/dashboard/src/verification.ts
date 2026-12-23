@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { Run as RunSchema, Issue as IssueSchema, RepairAttempt, VerificationResult } from "../../../packages/contracts/index.ts";
+import { validatedRunId } from "./api.ts";
 
 import "./styles.css";
 import { createDashboardFixture, type DashboardFixture } from "./demo-fixture.ts";
@@ -144,7 +147,7 @@ function render() {
   loadVerification(run.id, issue.id);
 }
 
-async function loadVerification(runId: string, issueId: string) {
+function loadVerification(runId: string, issueId: string) {
   const panel = document.querySelector<HTMLDivElement>("#verification-result");
   if (!panel) return;
 
@@ -223,10 +226,16 @@ function toVerificationRun(detail: DashboardFixture["detail"]): Run {
 }
 
 async function loadLiveRun(runId: string): Promise<void> {
-  const response = await fetch(`/api/runs/${encodeURIComponent(runId)}`, { headers: { Accept: "application/json" } });
+  const response = await fetch(`/api/runs/${validatedRunId(runId)}`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`Run detail API returned ${response.status}.`);
-  const detail = await response.json() as DashboardFixture["detail"];
-  if (!detail?.run || (detail.run.id ?? detail.run.runId) !== runId || !Array.isArray(detail.issues) || !Array.isArray(detail.attempts) || !Array.isArray(detail.results)) {
+  const detail = z.object({
+    run: RunSchema,
+    mode: z.enum(["live","fixture"]),
+    issues: z.array(IssueSchema.extend({ diagnosis: z.object({ suspectedCause: z.string().optional() }).optional() })),
+    attempts: z.array(RepairAttempt.extend({ applied: z.boolean().optional(), attempted: z.boolean().optional(), diff: z.string().optional() })),
+    results: z.array(VerificationResult.extend({ skipped: z.boolean().optional() })),
+  }).parse(await response.json());
+  if (!detail?.run || detail.run.id !== runId || !Array.isArray(detail.issues) || !Array.isArray(detail.attempts) || !Array.isArray(detail.results)) {
     throw new Error("Run detail response is missing issues, attempts or verification results.");
   }
   liveRunDetail = detail;
@@ -269,4 +278,4 @@ async function start() {
   }
 }
 
-start();
+void start();

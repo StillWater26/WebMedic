@@ -94,6 +94,25 @@ export function dockerRuntime(binary: string, model?: string): Runtime {
         await command("docker", ["exec", id, "ollama", "show", model], cwd, signal);
         network = "container:" + id;
       }
+      const cleanup = async () => {
+        // Stopping the local Docker client alone can leave the CLI running.
+        try {
+          await command(
+            "docker",
+            ["rm", "-f", name],
+            cwd,
+            AbortSignal.timeout(10000),
+          );
+        } catch (error) {
+          if (!(
+            error instanceof Error &&
+            error.message.includes("No such container: " + name)
+          ))
+            throw new RuntimeCleanupError("Container removal failed", {
+              cause: error,
+            });
+        }
+      };
       try {
         await command(
           "docker",
@@ -139,23 +158,7 @@ export function dockerRuntime(binary: string, model?: string): Runtime {
         );
         return await start(name, cwd, prompt, signal);
       } finally {
-        // Stopping the local Docker client alone can leave the CLI running.
-        try {
-          await command(
-            "docker",
-            ["rm", "-f", name],
-            cwd,
-            AbortSignal.timeout(10000),
-          );
-        } catch (error) {
-          if (!(
-            error instanceof Error &&
-            error.message.includes("No such container: " + name)
-          ))
-            throw new RuntimeCleanupError("Container removal failed", {
-              cause: error,
-            });
-        }
+        await cleanup();
       }
     },
   };

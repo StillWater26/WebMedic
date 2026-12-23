@@ -217,7 +217,14 @@ async function main() {
     if (!s) throw Error("Unknown shift");
     const jobs = s.runIds.map((k) => db.get(k)!);
     validate(s, jobs);
-    if (command === "export") exportReviewed(dir, s, jobs, process.argv[4]);
+    if (command === "export") {
+      if (shiftId(s.id) !== id) throw Error("Mismatched stored shift");
+      const review = join(homedir(), "review.json");
+      if (process.argv[4] && process.argv[4] !== review) throw Error("Use $HOME/review.json");
+      const stat = lstatSync(review);
+      if (!stat.isFile() || stat.nlink !== 1 || stat.size > 4000000) throw Error("Unsafe review file");
+      exportReviewed(join(root, s.id), s, jobs, review);
+    }
     console.log("Validated uninterrupted interval and child runs");
     return;
   }

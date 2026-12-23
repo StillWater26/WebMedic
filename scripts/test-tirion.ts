@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { demoSha } from "../packages/workspace/index.ts";
 import { createOfflineTirionAdapter } from "../packages/adapters/tirion/docker.ts";
@@ -10,8 +11,8 @@ const repository = process.argv[2];
 assert(repository, "Pass the path to a local webmedic-target-demo checkout");
 const stylesheet = execFileSync(
   "git",
-  ["-C", repository, "show", demoSha + ":style.css"],
-  { encoding: "utf8" },
+  ["show", demoSha + ":style.css"],
+  { cwd: realpathSync(repository), encoding: "utf8" },
 );
 const adapter = createOfflineTirionAdapter(
   process.env.TIRION_BIN ?? join(homedir(), ".local/bin/tirion"),

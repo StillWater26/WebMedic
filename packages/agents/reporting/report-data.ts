@@ -233,7 +233,7 @@ export function buildWebMedicReportData(source: WebMedicReportSource): WebMedicR
   const allIssueCount = issues.length;
   const verifiedCount = [...issueVerified.values()].filter(Boolean).length;
   const needsAttentionCount = allIssueCount - verifiedCount;
-  const headline = allIssueCount ? "THE NIGHT SHIFT IS OVER." : "THE NIGHT SHIFT IS OVER.";
+  const headline = "THE NIGHT SHIFT IS OVER.";
   const headlineAccent = allIssueCount ? "Your agents" : "No incidents";
   const headlineTail = allIssueCount ? " found something." : " were recorded.";
   const subheadline = allIssueCount

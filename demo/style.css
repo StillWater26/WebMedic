@@ -14,7 +14,7 @@ a {
   color: inherit;
 }
 h1 {
-  font: 48px Georgia;
+  font: 48px Georgia, serif;
 }
 article {
   padding: 20px;
