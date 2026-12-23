@@ -20,6 +20,7 @@
     "vite": "^7.3.8"
   },
   "scripts": {
+    "demo": "vite --config apps/dashboard/vite.config.ts --open /?fixture=dashboard",
     "shift": "node apps/worker/src/shift.ts",
     "api": "node apps/api/src/index.ts",
     "worker": "node apps/worker/src/index.ts",

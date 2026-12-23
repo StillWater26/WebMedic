@@ -89,7 +89,10 @@ function unresolvedIssues(detail: RunDetail): Issue[] {
   });
 }
 function renderEmpty(title: string, body: string, canStart = false): void {
-  root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div></header><section class="p3-empty"><span class="eyebrow">RUN HISTORY</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions"><button id="retry" class="button-quiet">${state.error ? "Retry" : "Refresh"}</button>${canStart ? `<button class="button-primary" id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}<a href="/?fixture=dashboard">Explore demo ↗</a></div></section></main>`;
+  root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div></header><section class="p3-empty"><span class="eyebrow">RUN HISTORY</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions">
+    <a class="demo-open" href="/?fixture=dashboard">Open demo ↗</a>
+    <a href="/morning-report.html?fixture=dashboard">Sample report ↗</a>
+    <button id="retry" class="button-quiet">${state.error ? "Retry" : "Check for runs"}</button>${canStart ? `<button class="button-primary" id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}</div></section></main>`;
   root!.querySelector("#retry")?.addEventListener("click", () => void loadRuns());
   root!.querySelector("#start-run")?.addEventListener("click", () => void startRun());
 }
@@ -225,7 +228,7 @@ async function loadRuns(): Promise<void> {
       state.loading = false;
       state.runs = [];
       state.detail = undefined;
-      renderEmpty("Waiting for a live run", "This workspace contains only sample runs. Connect the dashboard to your live WebMedic API, then refresh to see checkout issues, repairs and verification results.");
+      renderEmpty("Explore WebMedic", "No live runs on this device yet. Try a simulated checkout investigation or open its report. The demo runs entirely in your browser.");
       return;
     }
     state.runs = list;

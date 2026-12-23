@@ -28,6 +28,8 @@ The Morning Report summarizes what happened and what needs human review. Missing
 
 ## Try a simulated run locally
 
+**Quick preview** — After installing dependencies with `npm ci`, run `npm run demo` to open the sample dashboard. This starts only the web interface. If the dashboard is already running, [open the demo directly](http://127.0.0.1:5174/?fixture=dashboard).
+
 Use Node 24.24 and npm 11. Run these commands from the repository root in a separate development checkout. The fixture starts a local API and worker with simulated browser and repair results. It needs no model or credentials.
 
 **Terminal 1**
