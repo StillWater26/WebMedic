@@ -1,30 +1,42 @@
-# WebMedic Person 3 — v2 drop-in files
+# WebMedic
 
-This bundle contains the Person 3-owned files implemented against the Night Shift `3-Verification.md` v2 contracts. It is a source overlay, not a full WebMedic repository.
+WebMedic investigates a seeded mobile checkout defect in a [demo store](https://github.com/StillWater26/webmedic-target-demo). Chat intercepts the tap intended for Checkout. The goal is to keep both controls usable and give a reviewer evidence for each decision.
 
-## Copy into the WebMedic repository root
+## Try the dashboard
 
-Preserve the existing repository and copy the contents of this folder into its root, reviewing same-path files before replacing them. The overlay intentionally does not include Person 1/2 modules, contracts, `scripts/checkout.ts`, root manifests, lockfiles, or the target demo.
+Use Node 24.24 and npm 11. From the repository root run
 
-## Files
+    npm ci
+    npx playwright install chromium
+    npm run fixture
 
-- `packages/agents/verification/index.ts` — v2 `verify()`; exact candidate SHA + clean tree preflight; reuses `checkout(url).prepare`; mobile/desktop Checkout and Chat checks; fixed TypeScript/Vite CLI build; cart-state persistence smoke check; run-relative screenshots/logs; returns `gate: pending` for Person 1 to combine with Sonar.
-- `packages/adapters/sonar/index.ts` — `getGate()`, `getFindings()`, injectable fetch transport, bearer token, project/branch selection, exact latest revision matching, bounded timeouts, stale-analysis rejection.
-- `packages/agents/reporting/index.ts` — pure v2 `renderReport()` using run, report, event, attempt and optional shift records.
-- `packages/agents/reporting/handover.ts` — six comic panels derived from actual persisted records.
-- `apps/dashboard/**` — Person 1 API proxy and run dashboard using documented endpoints; no filesystem fake API.
-- `tests/**` — Sonar/report tests, verifier preflight tests and optional real-target E2E checks.
-- `apps/dashboard/HANDOFF.md` — integration requirements and known validation gaps.
+In a second terminal run
 
-## Expected dependencies supplied by the main repository
+    npx vite --config apps/dashboard/vite.config.ts
 
-The code expects the existing shared Zod exports in `packages/contracts/index.ts`, `scripts/checkout.ts` exporting `checkout(url).prepare(page)`, Playwright, Vite, TypeScript and the repo's Node ESM configuration. Those files/dependencies are not included or redefined here.
+Open http://127.0.0.1:5174 and start a run. Follow its ID through Verification and the Morning Report. Fixture mode uses synthetic screenshots and simulated checks. The separate UI preview at http://127.0.0.1:5174/?fixture=dashboard uses sample data.
 
-## Validation performed for this bundle
+## How the worker decides
 
-- 15 Sonar + reporting unit tests passed using local test doubles.
-- 3 verifier preflight tests passed using local test doubles (six required check names, wrong SHA rejection, dirty-tree rejection).
-- 3 optional browser E2E checks were skipped because no target baseline, repaired candidate or hidden-chat candidate workspace was supplied.
-- A strict TypeScript check passed against minimal local declarations for the absent contracts, Playwright and Vite packages. It was not a typecheck against the real repo contracts.
+1. The API queues a run in SQLite. Omega schedules checkout cycles on Linux.
+2. Playwright reproduces the obstruction on mobile and checks desktop behavior.
+3. A durable reservation guards the repair attempt. The optional Tirion adapter receives an isolated copy of style.css.
+4. The verifier checks the Git revision, both controls at two viewport sizes, the build and cart persistence.
+5. Draft publication is disabled by default. The live worker stops for review when publication is disabled. A passing Sonar gate must belong to the candidate revision.
+6. The dashboard reads saved events, evidence and reports. Missing evidence cannot establish a verified repair.
 
-No full WebMedic build, real Chromium target run, live API test, live Sonar test, or repaired-candidate verification has been performed from this environment.
+## Run the checks
+
+    npm run check:merged
+    npx tsc -p apps/dashboard
+    npx vite build --config apps/dashboard/vite.config.ts
+
+Set WEBMEDIC_TEST_P2=1 to include the compatibility test. The offline smoke uses a local control and simulated checkout transport and Docker lifecycle. Browser regression tests need the three disposable targets described in tests/verification.test.ts.
+
+## Live rehearsal
+
+See the [worker guide](apps/worker/HANDOFF.md) for Omega setup, recovery and export. Use a separate database and runs directory for rehearsals. Keep publishing and retries disabled. Do not commit credentials.
+
+The optional Linux provider requires an absolute TIRION_BIN, a running network-disabled Ollama container named webmedic-ollama and a preloaded tool-capable model named by WEBMEDIC_OLLAMA_MODEL (name:tag). Confirm local access before setting WEBMEDIC_FREE_ACCESS_CONFIRMED=true. No provider is enabled by default. Validate Docker, model execution and exact-revision analysis before a qualifying shift.
+
+An accelerated Omega test, a synthetic CSS edit and a fixture are test evidence only. A qualifying six-hour run requires its own continuous log.
