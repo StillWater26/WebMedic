@@ -1,3 +1,4 @@
+import { dockerExecutable } from "../../workspace/tools.ts";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, realpath, stat } from "node:fs/promises";
@@ -22,7 +23,7 @@ function start(
 ): Promise<Capture> {
   return new Promise((resolve, reject) => {
     const child = execFile(
-      "docker",
+      dockerExecutable,
       ["start", "-ai", name],
       {
         cwd,

@@ -1,3 +1,4 @@
+import { gitExecutable } from "../../../packages/workspace/tools.ts";
 import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -243,7 +244,7 @@ async function main() {
     const projectKey = process.env.SONAR_PROJECT_KEY;
     if (!projectKey) throw Error("Missing target project key");
     const git = (...args: string[]) =>
-      execFileSync("git", args, { encoding: "utf8" }).trim();
+      execFileSync(gitExecutable, args, { encoding: "utf8" }).trim();
     if (git("status", "--porcelain"))
       throw Error("Pin a clean reviewed build first");
     const build = git("rev-parse", "HEAD");

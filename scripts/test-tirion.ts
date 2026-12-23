@@ -1,18 +1,17 @@
+import { gitExecutable } from "../packages/workspace/tools.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { demoSha } from "../packages/workspace/index.ts";
 import { createOfflineTirionAdapter } from "../packages/adapters/tirion/docker.ts";
 
-const repository = process.argv[2];
-assert(repository, "Pass the path to a local webmedic-target-demo checkout");
+const repository = join(import.meta.dirname, "../../webmedic-target-demo");
 const stylesheet = execFileSync(
-  "git",
+  gitExecutable,
   ["show", demoSha + ":style.css"],
-  { cwd: realpathSync(repository), encoding: "utf8" },
+  { cwd: repository, encoding: "utf8" },
 );
 const adapter = createOfflineTirionAdapter(
   process.env.TIRION_BIN ?? join(homedir(), ".local/bin/tirion"),
@@ -35,7 +34,7 @@ assert.equal(result.usage.modelSteps, 2);
 const check = await mkdtemp(join(tmpdir(), "webmedic-patch-"));
 try {
   await writeFile(join(check, "style.css"), stylesheet);
-  execFileSync("git", ["apply", "--check", "-"], {
+  execFileSync(gitExecutable, ["apply", "--check", "-"], {
     cwd: check,
     input: result.diff,
     env: { PATH: process.env.PATH, HOME: check, GIT_CONFIG_NOSYSTEM: "1" },

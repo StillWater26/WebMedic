@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Run as RunSchema, Issue as IssueSchema, RepairAttempt, VerificationResult } from "../../../packages/contracts/index.ts";
-import { validatedRunId } from "./api.ts";
+import { persistedRunId } from "./api.ts";
 
 import "./styles.css";
 import { createDashboardFixture, type DashboardFixture } from "./demo-fixture.ts";
@@ -226,7 +226,7 @@ function toVerificationRun(detail: DashboardFixture["detail"]): Run {
 }
 
 async function loadLiveRun(runId: string): Promise<void> {
-  const response = await fetch(`/api/runs/${validatedRunId(runId)}`, { headers: { Accept: "application/json" } });
+  const response = await fetch(`/api/runs/${await persistedRunId(runId)}`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`Run detail API returned ${response.status}.`);
   const detail = z.object({
     run: RunSchema,

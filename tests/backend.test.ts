@@ -738,7 +738,7 @@ if (process.env.WEBMEDIC_TEST_P2 === "1")
     await assert.rejects(target.build!(), /No owned container/);
     assert.equal(builds.length, 2);
     assert.deepEqual(builds[0].slice(2), ["node", "/app/node_modules/typescript/bin/tsc", "--noEmit"]);
-    assert.deepEqual(builds[1].slice(-3), ["build", "--outDir", "/tmp/webmedic-dist"]);
+    assert.deepEqual(builds[1].slice(-3), ["build", "--outDir", "/app/node_modules/.webmedic-dist"]);
     assert.equal(restarts, 1);
     assert.equal(closed, 1);
   });

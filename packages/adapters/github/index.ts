@@ -1,3 +1,4 @@
+import { gitExecutable } from "../../workspace/tools.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +29,7 @@ export type Transport = {
 };
 function git(cwd: string, args: string[], extra = {}) {
   return execFileSync(
-    "git",
+    gitExecutable,
     ["--no-replace-objects", "-c", "core.hooksPath=NUL", ...args],
     {
       cwd,

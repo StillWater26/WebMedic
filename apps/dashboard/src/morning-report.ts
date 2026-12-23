@@ -1,4 +1,4 @@
-import { validatedRunId } from "./api.ts";
+import { persistedRunId } from "./api.ts";
 import {
   WebMedicReportSchema,
   type WebMedicArtifact,
@@ -549,7 +549,7 @@ async function loadRunReport(runId: string): Promise<void> {
   const status = byId<HTMLElement>("reportState");
   status.textContent = `Loading persisted report for ${runId}…`;
   try {
-    const response = await fetch(`/api/runs/${validatedRunId(runId)}/report-data`, { headers: { Accept: "application/json" } });
+    const response = await fetch(`/api/runs/${await persistedRunId(runId)}/report-data`, { headers: { Accept: "application/json" } });
     if (response.status === 404 || response.status === 409) {
       throw new Error("The report data has not been generated for this run yet. The backend must persist the /report-data payload first.");
     }

@@ -1,3 +1,4 @@
+import { dockerExecutable, gitExecutable } from "./tools.ts";
 import { spawn } from "node:child_process";
 
 export type Command = (
@@ -12,7 +13,7 @@ export type Command = (
 export const command: Command = (tool, args, cwd, signal) => {
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
-    const child = spawn(tool, args, {
+    const child = spawn(tool === "git" ? gitExecutable : dockerExecutable, args, {
       cwd,
       detached: true,
       stdio: ["ignore", "pipe", "pipe"],

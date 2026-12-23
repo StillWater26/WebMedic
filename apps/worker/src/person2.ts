@@ -97,7 +97,7 @@ export async function person2(db: Store, options: Options = {}): Promise<Lane> {
           const signal = AbortSignal.timeout(120000);
           for (const args of [
             ["typescript/bin/tsc", "--noEmit"],
-            ["vite/bin/vite.js", "build", "--outDir", "/tmp/webmedic-dist"],
+            ["vite/bin/vite.js", "build", "--outDir", "/app/node_modules/.webmedic-dist"],
           ]) {
             const [cli, ...flags] = args;
             await execute("docker", ["exec", container, "node", "/app/node_modules/" + cli, ...flags], handle.directory, signal);

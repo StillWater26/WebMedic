@@ -50,7 +50,8 @@ Run from the WebMedic root with Node from `.nvmrc` and Git installed.
 
 ```sh
 node --test tests/tirion.test.ts
-node scripts/test-tirion.ts ../webmedic-target-demo
+# Keep the pinned demo checkout in ../webmedic-target-demo
+node scripts/test-tirion.ts
 ```
 
 The second command needs a local demo clone containing the pinned commit,

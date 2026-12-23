@@ -1,3 +1,4 @@
+import { gitExecutable } from "../../../packages/workspace/tools.ts";
 import { createServer } from "vite";
 import { person2 } from "./person2.ts";
 import { reportData } from "../../api/src/report-data.ts";
@@ -39,7 +40,7 @@ try {
         mkdirSync(repo);
         const files = ["index.html", "style.css", "main.tsx", "package.json"];
         for (const name of files) cpSync(join("demo", name), join(repo, name));
-        const git = (...args: string[]) => execFileSync("git", args, {cwd:repo,encoding:"utf8"}).trim();
+        const git = (...args: string[]) => execFileSync(gitExecutable, args, {cwd:repo,encoding:"utf8"}).trim();
         git("init","-b","main");
         git("add",...files);
         git("-c","user.name=Smoke","-c","user.email=test@example.invalid","commit","-m","Synthetic control");
