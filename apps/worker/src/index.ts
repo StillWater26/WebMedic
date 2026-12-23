@@ -15,7 +15,7 @@ try {
       await execute(db, j, {
         load: fixture
           ? async () => (await import("./fixture.ts")).fixtures
-          : loadModules,
+          : () => loadModules(db),
         projectKey: process.env.SONAR_PROJECT_KEY,
         remote:
           !fixture && process.env.WEBMEDIC_PUBLISH === "true"

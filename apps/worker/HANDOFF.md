@@ -150,3 +150,8 @@ Tirion ChatGPT session sess_9f4925c015c57e7e generated the TypeScript adapter in
 ## Local commit verification
 
 Node 24.24.0 and npm 11 on Windows passed npm run test:backend (19/19) and npm run check (25/25 including backend). The Ubuntu Omega filter passed 2/2, including accelerated dispatch with synthetic adapters. npm run smoke:merged stopped at the missing packages/adapters/sonar/index.ts on this isolated branch. The ordinary worker excludes scheduled jobs, aggregate report IDs are scoped by run, and request receipts track each attempt individually. No live execution, publishing or teammate branch integration occurred.
+## Person 2 compatibility
+
+Tested against e1fc81d in an isolated tree. Set WEBMEDIC_TEST_P2=1 and run node --test --test-name-pattern=P2 tests/backend.test.ts with both lanes present. This uses Chromium against the demo and simulates Git and Docker. The generic smoke fixture uses an arbitrary repository and cannot exercise P2's pinned demo.
+
+Keep retries off. The compatibility path supports the pinned demo and attempt 1 only. For live shifts P2 must supply the isolated liveAdapter function (source "live") from packages/adapters/tirion/index.ts. Leave WEBMEDIC_FREE_ACCESS_CONFIRMED=false until free access is verified. Test real Docker restart, candidate repair and verification before starting a six-hour shift.

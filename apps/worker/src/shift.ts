@@ -240,7 +240,7 @@ async function main() {
     if (git("status", "--porcelain"))
       throw Error("Pin a clean reviewed build first");
     const build = git("rev-parse", "HEAD");
-    const modules = await loadModules();
+    const modules = await loadModules(db, true);
     const initial = await pin();
     if (!s) {
       mkdirSync(root, { recursive: true });

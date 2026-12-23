@@ -120,7 +120,7 @@ test("missing modules fail visibly with safe report", async (t) => {
   assert.doesNotMatch(j.markdown!, /secret/);
   assert.match(j.markdown!, /module loading/);
   if (!process.env.WEBMEDIC_SKIP_IMPORT_TEST)
-    await loadModules().catch((e) =>
+    await loadModules(db).catch((e) =>
       assert.equal(e.code, "ERR_MODULE_NOT_FOUND"),
     );
 });
@@ -624,3 +624,107 @@ test("local queue leaves interrupted shifts to Omega and reports isolate identic
   assert.equal(a.events.at(-1)?.issueId, a.issues[0].id);
   assert.equal(j.issues[0].id, issue.id);
 });
+
+import { budgetStore } from "../packages/storage/ledger.ts";
+import { person2 } from "../apps/worker/src/person2.ts";
+import { createServer as viteServer } from "vite";
+test("durable P2 ledger rolls back duplicates and rejects lost state", async (t) => {
+  const { db, j } = setup(t);
+  const id = j.run.id,
+    store = budgetStore(db);
+  const entry = {
+    runId: id,
+    issueId: "ux",
+    attempt: 1,
+    idempotencyKey: "once",
+    state: "reserved" as const,
+  };
+  await store.transaction(id, (data) => data.entries.push(entry));
+  await assert.rejects(
+    store.transaction(id, (data) => data.entries.push(entry)),
+    /Duplicate/,
+  );
+  const reopened = new Store(db.file);
+  try {
+    assert.equal(
+      await budgetStore(reopened).transaction(id, (d) => d.entries.length),
+      1,
+    );
+  } finally {
+    reopened.db.close();
+  }
+  db.db.prepare("DELETE FROM repair_budget WHERE id=?").run(id);
+  await assert.rejects(
+    store.transaction(id, () => 0),
+    /missing/,
+  );
+});
+if (process.env.WEBMEDIC_TEST_P2 === "1")
+  test("P2 checkout, browser diagnosis, restart and durable free-access deferral", async (t) => {
+    const { db, j } = setup(t);
+    const p2 = await import(
+      new URL("../packages/workspace/index.ts", import.meta.url).href
+    );
+    j.mode = "live";
+    j.project = p2.demoProject;
+    j.run.baseSha = p2.demoSha;
+    j.run.projectId = j.project.id;
+    const server = await viteServer({
+      root: "demo",
+      server: { host: "127.0.0.1", port: 5188 },
+    });
+    await server.listen();
+    t.after(() => server.close());
+    const url = server.resolvedUrls!.local[0];
+    let restarts = 0,
+      closed = 0;
+    const lane = await person2(db, {
+      freeAccessConfirmed: false,
+      command: async (tool, args, cwd) => {
+        if (tool === "git") {
+          if (args[0] === "clone") mkdirSync(join(cwd, "target"));
+          return args.includes("rev-parse") ? p2.demoSha : "";
+        }
+        if (args[0] === "restart") restarts++;
+        if (args[0] === "rm") closed++;
+        if (args[0] === "port") return "127.0.0.1:" + new URL(url).port;
+        return "running";
+      },
+    });
+    const context = { runId: j.run.id, runDir: j.runDir };
+    const target = await lane.prepareTarget({
+      ...context,
+      baseSha: j.run.baseSha,
+      project: j.project,
+    });
+    try {
+      assert.equal(await target.restart(), url);
+      const issues = await lane.diagnose({ ...context, url });
+      assert.equal(issues.length, 1);
+      assert.match(issues[0].title, /#chat/);
+      j.reserved = true;
+      db.save(j, "repair", "Intent");
+      const result = await lane.repair({
+        ...context,
+        cwd: target.cwd,
+        baseSha: j.run.baseSha,
+        project: j.project,
+        budget: j.run.budget,
+        issue: issues[0],
+        attempt: 1,
+      });
+      assert.ok(result.deferred);
+      assert.equal(result.requests, 0);
+      assert.equal(
+        await budgetStore(db).transaction(
+          j.run.id,
+          (d) => d.deferrals[0].reason,
+        ),
+        "free_access_unconfirmed",
+      );
+    } finally {
+      await target.close();
+    }
+    assert.equal(restarts, 1);
+    assert.equal(closed, 1);
+  });

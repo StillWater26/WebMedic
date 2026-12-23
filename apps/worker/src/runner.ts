@@ -351,7 +351,7 @@ export async function execute(db: Store, j: Job, options: Options) {
           !/^([a-f0-9]{40})$/.test(candidateSha)))
     )
       throw Error();
-    if (a.error) a.error = "Repair failed";
+    if (a.error) a.error = r.deferred ? "Repair deferred" : "Repair failed";
     j.attempts.push(a);
     (j.usage ??= []).push({
       attempt,

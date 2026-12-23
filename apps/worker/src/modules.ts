@@ -1,3 +1,5 @@
+import type { Store } from "../../../packages/storage/index.ts";
+import { person2 } from "./person2.ts";
 import type {
   Project,
   Issue,
@@ -68,13 +70,13 @@ export type Modules = {
 const paths = {
   getFindings: "adapters/sonar/index",
   renderReport: "agents/reporting/index",
-  prepareTarget: "workspace/index",
-  diagnose: "agents/ux/run",
-  repair: "agents/repair/index",
   verify: "agents/verification/index",
   getGate: "adapters/sonar/index",
 };
-export async function loadModules() {
+export async function loadModules(db: Store, requireLive = false) {
+  const lane = await person2(db);
+  if (requireLive && lane.requiresProvider)
+    throw Error("Missing P2 isolated live adapter or confirmed free access");
   const entries = await Promise.all(
     Object.entries(paths).map(async ([name, path]) => {
       const fn = (
@@ -86,5 +88,5 @@ export async function loadModules() {
       return [name, fn];
     }),
   );
-  return Object.fromEntries(entries) as Modules;
+  return { ...Object.fromEntries(entries), ...lane } as Modules;
 }

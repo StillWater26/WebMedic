@@ -14,10 +14,10 @@ for (const key of Object.keys(process.env))
     delete process.env[key];
 process.env.npm_config_offline = "true";
 let restart: () => Promise<string>;
-const modules = await loadModules();
 const root = mkdtempSync(join(tmpdir(), "wm-merged-"));
 const db = new Store(join(root, "db.sqlite"));
 try {
+  const modules = await loadModules(db);
   const repo = join(root, "target");
   for (const name of ["index.html", "style.css", "main.tsx", "package.json"])
     cpSync(join("demo", name), join(repo, name));
