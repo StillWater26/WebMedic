@@ -108,6 +108,15 @@ export function api(
         return send(202, { runId: (await enqueue()).run.id });
       }
       if (req.method !== "GET") return error(405);
+      if (raw === "/sessions") {
+        const exists = db.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='shifts'").get();
+        if (!exists) return send(200, []);
+        const sessions = db.db.prepare("SELECT body FROM shifts ORDER BY rowid DESC").all().map(row=>{
+          const {id,runIds,startUtc,endUtc,stop,active,interrupted}=JSON.parse(String(row.body));
+          return {id,runIds,startUtc,endUtc,stop,active,interrupted,mode:"live"};
+        });
+        return send(200,sessions);
+      }
       if (raw === "/runs") return send(200, db.list());
       const match =
         /^\/runs\/([a-f0-9-]{36})(?:\/(events|report|report-data|evidence))?$/.exec(

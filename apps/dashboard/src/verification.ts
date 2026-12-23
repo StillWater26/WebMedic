@@ -82,7 +82,7 @@ function render() {
   const issue = run?.issues.find((item) => item.id === activeIssue);
 
   if (!run || !issue) {
-    app.innerHTML = `<main class="live-shell"><header class="live-header"><a class="brand" href="/">WebMedic.</a><a href="/">BACK TO DASHBOARD ↗</a></header><div class="live-welcome"><h1>Repair verification</h1></div><section class="live-panel"><h2>No issues to verify</h2><p>This run has no recorded diagnostic issues.</p></section></main>`;
+    app.innerHTML = `<main class="live-shell"><header class="live-header"><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a><a href="/?view=mission">Mission Control</a></header><div class="live-welcome"><h1>Repair verification</h1></div><section class="live-panel"><h2>No issues to verify</h2><p>This run has no recorded diagnostic issues.</p></section></main>`;
     return;
   }
 
@@ -90,8 +90,9 @@ function render() {
     <main class="live-shell">
       <header class="live-header">
       ${previewMode ? `<div class="pill unknown">${dashboardFixtureMode ? "SHARED DASHBOARD FIXTURE · NOT A LIVE RUN" : "DEMO PREVIEW · SAMPLE DATA · NOT A REAL RUN"}</div>` : ""}
-        <a class="brand" href="/">webmedic<span class="brand-dot">.</span></a>
-        <a href="${dashboardFixtureMode ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(run.id)}` : previewMode ? "morning-report.html?sample=001" : `morning-report.html?source=${liveRunDetail?.mode === "fixture" ? "sample" : "live"}&runId=${encodeURIComponent(run.id)}`}">BACK TO MORNING REPORT ↗</a>
+        <a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a>
+        <a href="${dashboardFixtureMode ? "/?fixture=dashboard" : previewMode ? "/?view=mission" : "/?runId=" + encodeURIComponent(run.id)}">← Mission Control</a>
+        <a href="${dashboardFixtureMode ? `morning-report.html?fixture=dashboard&runId=${encodeURIComponent(run.id)}` : previewMode ? "morning-report.html?sample=001" : `morning-report.html?source=${liveRunDetail?.mode === "fixture" ? "sample" : "live"}&runId=${encodeURIComponent(run.id)}`}">Morning Report →</a>
       </header>
       <section class="live-welcome">
         <div>
@@ -275,13 +276,13 @@ async function start() {
     const [first] = await visibleRuns(rows);
     const firstId = first?.id ?? first?.runId;
     if (!firstId) {
-      app.innerHTML = '<main class="live-shell"><header class="live-header"><a class="brand" href="/">webmedic.</a></header><section class="live-panel"><p class="eyebrow">REPAIR VERIFICATION</p><h1>Awaiting a live run</h1><p>Once a run starts, its checks and evidence will appear here.</p><a href="/">Back to dashboard ↗</a></section></main>';
+      app.innerHTML = '<main class="live-shell"><header class="live-header"><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a></header><section class="live-panel"><p class="eyebrow">REPAIR VERIFICATION</p><h1>Awaiting a live run</h1><p>Once a run starts, its checks and evidence will appear here.</p><a href="/?view=mission">Mission Control</a></section></main>';
       return;
     }
     await loadLiveRun(firstId);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Live verification is unavailable.";
-    app.innerHTML = `<main class="live-shell"><header class="live-header"><a class="brand" href="/">webmedic<span class="brand-dot">.</span></a><a href="/">BACK TO DASHBOARD ↗</a></header><section class="live-panel"><p class="eyebrow">LIVE DATA UNAVAILABLE</p><h1>Verification could not be loaded.</h1><p>${escapeHTML(message)}</p><p>Use <a href="verification.html?preview=1">the standalone sample preview</a> to inspect the page without a backend.</p></section></main>`;
+    app.innerHTML = `<main class="live-shell"><header class="live-header"><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a><a href="/?view=mission">Mission Control</a></header><section class="live-panel"><p class="eyebrow">LIVE DATA UNAVAILABLE</p><h1>Verification could not be loaded.</h1><p>${escapeHTML(message)}</p><p>Use <a href="verification.html?preview=1">the standalone sample preview</a> to inspect the page without a backend.</p></section></main>`;
   }
 }
 

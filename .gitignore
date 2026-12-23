@@ -6,3 +6,5 @@ runs/*
 !runs/submission/
 !runs/submission/**
 *.sqlite*
+
+/apps/dashboard/local-session/

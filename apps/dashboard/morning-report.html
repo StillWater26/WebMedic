@@ -53,25 +53,30 @@ body:has(#reportMain[hidden]) .rail-play,body:has(#reportMain[hidden]) #stickyTa
  .verdict-panel *{min-width:0;max-width:100%}
 }
 </style>
-</head>
+<style>.wm-home{display:inline-flex;align-items:center;flex:none;background:transparent;padding:4px 0;line-height:0}.wm-home img{display:block;width:154px;height:auto}.wm-home:focus-visible{outline:3px solid #198461;outline-offset:3px}@media(max-width:650px){.wm-home img{width:114px}.wm-home{padding:6px}}@media(max-width:500px){.command-rail .wm-home img{width:94px}}</style><style>
+#missionBack{color:inherit;font:600 12px var(--mono);margin-right:auto;margin-left:14px;text-underline-offset:3px}
+@media(max-width:1050px){.rail-status,.rail-separator{display:none}}
+@media(max-width:650px){.command-rail .rail-play{display:none!important}#missionBack{font-size:11px;margin-left:2px}.command-rail .wm-home img{width:80px}}
+</style></head>
 <body>
 <header class="command-rail" id="commandRail">
-  <div class="brand"><span class="brand-mark">W</span><span>WebMedic</span><span class="brand-sub">/ THE NIGHT SHIFT CASEBOOK</span></div>
+  <a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a>
+  <a id="missionBack" href="/?view=mission">← Mission Control</a>
   <div class="rail-right"><span class="rail-status" id="railStatus">NO REPORT LOADED</span><span class="rail-separator"></span><button class="rail-button rail-play" data-play-briefing>▶ BRIEFING</button><button class="rail-button hidden" data-stop-briefing>■ STOP</button><button class="rail-button" id="openDrawer">+ NEW CASE FILE</button></div>
 </header>
 <div class="report-state" id="reportState" role="status" aria-live="polite"></div>
 <div class="sticky-tape" id="stickyTape"><div class="cassette" id="stickyCassette"><span class="cassette-head">FIELD TAPE</span><div class="cassette-body"><div class="waveform" aria-hidden="true">WAVE</div></div><div class="cassette-actions"><button data-play-briefing>▶ PLAY</button><button data-stop-briefing>■ STOP</button></div><span class="sticky-subtitle" id="stickySubtitle" aria-live="polite">Briefing ready.</span></div></div>
 
 <section class="report-entry" id="reportEntry">
-  <span class="eyebrow">WEBMEDIC / CASEBOOK</span>
+  <span class="eyebrow">CASEBOOK</span>
   <h1>Morning Report</h1>
   <p id="entryMessage">Choose a completed run from the dashboard, or open a sample to explore the report.</p>
-  <a href="/">Open dashboard</a><a href="?fixture=dashboard">Preview sample ↗</a>
+  <a href="?fixture=dashboard">Preview sample ↗</a>
 </section>
 <main id="reportMain" hidden>
 <section class="case-runway" id="caseRunway" aria-label="Open the WebMedic casebook">
  <div class="case-sticky" id="caseSticky">
-  <div class="desk-label">WEBMEDIC EVIDENCE DIVISION · ARCHIVE DESK 01</div>
+  <div class="desk-label">EVIDENCE DIVISION · ARCHIVE DESK 01</div>
   <div class="book-wrap" id="bookWrap">
    <div class="book-base">
     <div class="inside-spread">
@@ -83,7 +88,7 @@ body:has(#reportMain[hidden]) .rail-play,body:has(#reportMain[hidden]) #stickyTa
    </div>
    <div class="book-cover" id="bookCover">
     <div class="cover-face cover-front">
-      <div class="cover-topline"><span>WEBMEDIC / FIELD NOTES</span><span>CONFIDENTIAL · MORNING EDITION</span></div><div class="foil-rule"></div>
+      <div class="cover-topline"><span>FIELD NOTES</span><span>CONFIDENTIAL · MORNING EDITION</span></div><div class="foil-rule"></div>
       <div class="cover-main">
        <div>
         <div class="eyebrow" style="color:var(--foil)">Incident dossier · Case file</div>
@@ -105,7 +110,7 @@ body:has(#reportMain[hidden]) .rail-play,body:has(#reportMain[hidden]) #stickyTa
        <div class="cassette" id="coverCassette"><div class="cassette-head"><span>FIELD TAPE // 15s VOICE BRIEFING</span><span>WM–01</span></div><div class="cassette-body"><div class="cassette-reel"></div><div class="waveform" aria-hidden="true">WAVE</div></div><div class="cassette-actions"><button data-play-briefing>▶ PLAY BRIEFING</button><button data-stop-briefing>■ STOP</button></div><div class="cassette-subtitle" id="subtitleTicker" aria-live="polite">Press play for the overnight briefing.</div></div>
       </div>
     </div>
-    <div class="cover-face cover-inside"><div class="inside-mark">WEBMEDIC / EVIDENCE DIVISION<br><br>DO NOT ACCEPT A CLAIM<br>WITHOUT ITS EXHIBIT<br><br>EST. NIGHT SHIFT</div></div>
+    <div class="cover-face cover-inside"><div class="inside-mark">EVIDENCE DIVISION<br><br>DO NOT ACCEPT A CLAIM<br>WITHOUT ITS EXHIBIT<br><br>EST. NIGHT SHIFT</div></div>
    </div>
   </div>
   <div class="open-cue">SCROLL TO OPEN THE CASEBOOK <span>↓</span></div>
@@ -116,21 +121,21 @@ body:has(#reportMain[hidden]) .rail-play,body:has(#reportMain[hidden]) #stickyTa
 <section class="board-section" id="evidenceBoard" aria-labelledby="boardHeading">
  <div class="board-shell">
   <div class="board-intro"><div><div class="eyebrow kicker">Act II / The evidence trail · five stations</div><h1 id="boardHeading">A case in five exhibits.</h1></div><p>Follow the red thread. Each station carries the original report evidence: browser observation, investigation trace, candidate diff, computed verification, and the human handover.</p></div>
-  <div class="board-caption"><span>WEBMEDIC / FORENSIC BOARD</span><strong id="boardCaseLabel">CASE WM-SAMPLE-001</strong><span id="boardVerdictLabel">NEEDS HUMAN REVIEW</span></div>
+  <div class="board-caption"><span>FORENSIC BOARD</span><strong id="boardCaseLabel">CASE WM-SAMPLE-001</strong><span id="boardVerdictLabel">NEEDS HUMAN REVIEW</span></div>
   <div class="board-stage" id="boardStage">
    <svg class="thread-svg" id="threadSvg" aria-hidden="true" preserveAspectRatio="none"><path class="thread-path" id="threadPath" d=""/><g id="threadNodes"></g></svg>
    <div class="board-grid" id="boardGrid"></div>
   </div>
   <nav class="board-dock" aria-label="Casebook chapter navigation"><div class="dock-inner"><button data-jump="0">COVER</button><span class="dock-arrow">→</span><button data-jump="1">01 / DISCOVERY</button><span class="dock-arrow">→</span><button data-jump="2">02 / INVESTIGATION</button><span class="dock-arrow">→</span><button data-jump="3">03 / REPAIR</button><span class="dock-arrow">→</span><button data-jump="4">04 / VERDICT</button><span class="dock-arrow">→</span><button data-jump="5">05 / HANDOVER</button></div></nav>
   <section class="closing"><div><div class="eyebrow" id="closingKicker">END OF REPORT / WM-SAMPLE-001</div><h2 id="closingTitle">Good work is proven. Not declared.</h2></div><p id="closingNote">This report reflects only the evidence supplied in the case file.</p></section>
-  <footer class="page-footer"><span>WEBMEDIC / MORNING FIELD NOTES</span><span id="footerNote">Evidence over assumptions · Sample report</span></footer>
+  <footer class="page-footer"><span>MORNING FIELD NOTES</span><span id="footerNote">Evidence over assumptions · Sample report</span></footer>
  </div>
 </section>
 </main>
 
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="case-drawer" id="reportDrawer" aria-hidden="true" aria-label="New case file drawer">
- <div class="drawer-head"><div><div class="eyebrow">WebMedic / Report desk</div><h2>New case file</h2></div><button class="tool-button" id="closeDrawer">CLOSE ×</button></div>
+ <div class="drawer-head"><div><div class="eyebrow">Report desk</div><h2>New case file</h2></div><button class="tool-button" id="closeDrawer">CLOSE ×</button></div>
  <div class="drawer-block"><label for="jsonEditor">Paste / edit reportData JSON</label><textarea id="jsonEditor" spellcheck="false" aria-describedby="schemaHelp"></textarea><p class="drawer-note" id="schemaHelp">Contract v1 · exactly five ordered chapters · evidence types: screenshot, terminal_and_quote, code_diff, verdict_stamp, checklist.</p><div class="drawer-actions"><button class="rail-button primary" id="renderJson">RENDER CASE FILE</button><button class="tool-button" id="copyJson">COPY CURRENT JSON</button></div></div>
  <div class="drawer-block"><label>Load sample case</label><div class="drawer-actions"><button class="tool-button" id="loadPartial">SAMPLE 001 · PARTIAL VERIFICATION</button><button class="tool-button" id="loadNoRepair">SAMPLE 002 · NO REPAIR</button></div></div>
  <div class="drawer-block"><label for="jsonFile">Load a reportData JSON file</label><input class="file-picker" type="file" id="jsonFile" accept=".json,application/json"><p class="drawer-note">The file is parsed and validated against the current version-1 report contract before rendering.</p></div>
@@ -563,6 +568,8 @@ let coverSyncFrame=0;const scheduleCoverSync=()=>{if(coverSyncFrame)return;cover
 wireUi();
 const params=new URLSearchParams(location.search);
 const requestedRunId=params.get('runId');
+if (params.get('fixture') === 'dashboard') $('missionBack').href='/?fixture=dashboard';
+else if (requestedRunId) $('missionBack').href='/?runId='+encodeURIComponent(requestedRunId);
 const requestedSample=params.get('sample');
 $('reportMain').hidden=true;
 if(params.get('fixture')==='dashboard'){

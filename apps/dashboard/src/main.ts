@@ -1,3 +1,4 @@
+import { sessions, complete } from "./session.ts";
 import { visibleRuns } from "./run-history.ts";
 import { isIssueVerified } from "../../../packages/agents/reporting/handover.ts";
 import { createDashboardFixture, type DashboardRun, type DashboardRunDetail } from "./demo-fixture.ts";
@@ -89,9 +90,8 @@ function unresolvedIssues(detail: RunDetail): Issue[] {
   });
 }
 function renderEmpty(title: string, body: string, canStart = false): void {
-  root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div></header><section class="p3-empty"><span class="eyebrow">RUN HISTORY</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions">
+  root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup"><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a> <span>//</span> MISSION CONTROL</div></header><section class="p3-empty"><span class="eyebrow">RUN HISTORY</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions">
     <a class="demo-open" href="/?fixture=dashboard">Open demo ↗</a>
-    <a href="/morning-report.html?fixture=dashboard">Sample report ↗</a>
     <button id="retry" class="button-quiet">${state.error ? "Retry" : "Check for runs"}</button>${canStart ? `<button class="button-primary" id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}</div><p role="status" id="run-status"></p></section></main>`;
   const retry = root!.querySelector<HTMLButtonElement>("#retry")!;
   retry.addEventListener("click", async () => {
@@ -108,7 +108,7 @@ function renderEmpty(title: string, body: string, canStart = false): void {
 
 function render(): void {
   if (state.loading && !state.runs.length && !state.detail) {
-    root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div><span class="connection fixture">◌ CONNECTING</span></header><div class="loading-line">Connecting to persisted run stream…</div></main>`;
+    root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup"><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a> <span>//</span> MISSION CONTROL</div><span class="connection fixture">◌ CONNECTING</span></header><div class="loading-line">Connecting to persisted run stream…</div></main>`;
     return;
   }
   const detail = state.detail;
@@ -144,13 +144,13 @@ function render(): void {
   root!.innerHTML = `
     <main class="mission-shell">
       <header class="command-bar">
-        <div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div>
+        <div class="brand-lockup"><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a> <span>//</span> MISSION CONTROL</div>
         <div class="command-right"><span class="connection ${live ? "live" : "fixture"}">${live ? "LIVE RUN" : "DEMO · SIMULATED"}</span>
           <label class="history-label" for="run-select">RUN HISTORY</label>
           <select id="run-select">${state.runs.map((item) => { const id=runIdOf(item); return `<option value="${escapeHtml(id)}" ${id===state.selectedId?"selected":""}>${escapeHtml(formatDate(item.startedAt ?? item.createdAt))} · ${escapeHtml(item.status ?? "unknown")}</option>`; }).join("")}</select>
           <button id="refresh-run" class="button-quiet">REFRESH</button>
-          <button id="open-morning-report" class="button-primary" ${canViewReport ? "" : "disabled"}>${canViewReport ? "OPEN MORNING REPORT ↗" : "REPORT PENDING"}</button>
-          <button id="open-verification" class="button-quiet">OPEN VERIFICATION ↗</button>
+          <button id="open-verification" class="button-quiet">Verification →</button>
+          <button id="open-morning-report" class="button-primary" ${canViewReport ? "" : "disabled"}>${canViewReport ? "Morning Report →" : "REPORT PENDING"}</button>
         </div>
       </header>
       ${state.notice ? `<div class="fixture-note">${escapeHtml(state.notice)}</div>` : ""}
@@ -167,7 +167,6 @@ function render(): void {
       </section>
       <section class="bottom-grid"><div class="panel compact-panel"><div class="panel-heading"><div><span class="eyebrow">RUN ACTIVITY</span><h2>Persisted event log</h2></div><span>${state.events.length} EVENTS</span></div><div class="event-list">${state.events.slice(-6).reverse().map(e=>`<div><time>${escapeHtml(formatDate(e.at))}</time><strong>${escapeHtml(e.type)}</strong><p>${escapeHtml(e.message)}</p></div>`).join("") || "No events recorded."}</div></div><div class="panel compact-panel"><div class="panel-heading"><div><span class="eyebrow">HANDOVER</span><h2>Human review</h2></div><span class="result ${gate === "PASSED" ? "pass" : gate === "FAILED" ? "fail" : "pending"}">${gate}</span></div><p class="handover-copy">${openIssues.length ? `${openIssues.length} issue(s) remain unverified and require human attention.` : "No unresolved issue records. Confirm the quality gate before release."}</p>${detail.results.map(r=>{const url=safeExternalUrl(r.prUrl);return `<p class="pr-line">${escapeHtml(r.issueId)} · ${url?`<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">OPEN DRAFT PR ↗</a>`:"No draft PR recorded"}</p>`}).join("")}<button id="download-report" class="button-quiet" ${state.reportReady?"":"disabled"}>DOWNLOAD MORNING REPORT ↓</button></div></section>
       ${state.error ? `<p class="inline-error">${escapeHtml(state.error)}</p>` : ""}
-      <footer class="mission-footer"><span>WEBMEDIC / MISSION CONTROL</span><a href="/">Back to overview</a></footer>
       <div class="artifact-modal" id="artifact-modal" hidden><div class="modal-scrim" data-close-modal></div><section class="modal-window"><div class="modal-head"><div><span class="eyebrow">EVIDENCE INSPECTOR</span><h2 id="modal-title">Artifact preview</h2></div><button class="button-quiet" data-close-modal>CLOSE ×</button></div><div id="modal-body" class="modal-body"></div></section></div>
     </main>`;
 
@@ -232,12 +231,30 @@ async function loadRuns(): Promise<void> {
     state.loading = true;
     const historyRows = await request<DashboardRun[]>("/api/runs");
     if (!Array.isArray(historyRows)) throw new Error("GET /runs did not return a run array.");
-    const list = await visibleRuns(historyRows, state.selectedId || new URLSearchParams(location.search).get("runId") || "");
+    const groups = await sessions();
+    const members = new Set(groups.flatMap(s=>s.runIds));
+    const group = groups.find(s=>s.runIds.includes(state.selectedId || new URLSearchParams(location.search).get("runId") || ""));
+    if(group){ location.replace("/?session="+encodeURIComponent(group.id));return; }
+    const list = await visibleRuns(historyRows.filter(r=>!members.has(runIdOf(r))), state.selectedId || new URLSearchParams(location.search).get("runId") || "");
+    if (historyView) {
+      state.loading = false;
+      state.runs = list;
+      root!.innerHTML = `<main class="wm-landing"><header><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a><button id="refresh-history" class="button-quiet">Refresh</button></header>
+        <section class="wm-intro"><h1>Run history</h1>
+        ${groups.map(s=>{
+          const done=s.runIds.filter(id=>historyRows.some(r=>r.id===id&&r.status==="completed")).length;
+          return `<a class="history-row" href="/?session=${encodeURIComponent(s.id)}"><strong>${s.mode==="fixture"?"Demo":"Live"} · ${escapeHtml(s.id)}</strong><span>${done}${s.expected?"/"+s.expected:""} cycles · ${complete(s,done)?"Report ready":s.stop||s.endUtc?"Incomplete":"In progress"} →</span></a>`;
+        }).join("")}
+        ${list.length || groups.length ? list.map(run => `<a class="history-row" href="/?runId=${encodeURIComponent(runIdOf(run))}"><strong>${escapeHtml(run.projectId)} · ${escapeHtml(runIdOf(run).slice(0,8))}</strong><span>${escapeHtml(formatDate(run.startedAt ?? run.createdAt))} · ${escapeHtml(run.status)} →</span></a>`).join("") : "<p>No live runs saved on this device yet.</p>"}
+        <p role="status">Checked at ${new Date().toLocaleTimeString()}</p></section></main>`;
+      root!.querySelector("#refresh-history")?.addEventListener("click", () => void loadRuns());
+      return;
+    }
     if (!list.length && historyRows.length && !new URLSearchParams(location.search).has("runId")) {
       state.loading = false;
       state.runs = [];
       state.detail = undefined;
-      renderEmpty("Explore WebMedic", "No live runs on this device yet. Try a simulated checkout investigation or open its report. The demo runs entirely in your browser.");
+      renderEmpty("Explore WebMedic", "No live runs on this device yet. Explore a simulated checkout investigation. The demo runs entirely in your browser.");
       return;
     }
     state.runs = list;
@@ -356,4 +373,74 @@ window.addEventListener("beforeunload", () => {
   if (pollHandle !== undefined) window.clearInterval(pollHandle);
 });
 
-void loadRuns();
+async function sessionPage(id:string){
+  try {
+    const session=(await sessions()).find(s=>s.id===id)
+    if(!session)throw Error("Session unavailable")
+    const details:RunDetail[]=[]
+    for(let i=0;i<session.runIds.length;i+=6){
+      details.push(...await Promise.all(session.runIds.slice(i,i+6).map(async key=>{
+        if(!/^[a-f0-9-]{36}$/.test(key))throw Error("Invalid cycle")
+        const d=await request<RunDetail>(apiPath(key))
+        if(d.mode!==session.mode||d.run.id!==key)throw Error("Cycle mismatch")
+        return d
+      })))
+    }
+    const done=details.filter(d=>d.run.status==="completed").length
+    const ready=complete(session,done)
+    const report=ready&&params.get("report")==="1"
+    const link="/?session="+encodeURIComponent(id)
+    const issues=new Set(details.flatMap(d=>d.issues.map(i=>i.title)))
+    const results=details.flatMap(d=>d.results)
+    const checks=results.flatMap(r=>rows(r.checks))
+    const attempts=details.reduce((n,d)=>n+d.attempts.length,0)
+    const pending=results.filter(r=>r.gate==="pending").length
+    const review=details.filter(d=>unresolvedIssues(d).length).length
+    const demo=session.mode==="fixture"
+    const title=report?"Morning Report":"Mission Control"
+    document.title="WebMedic | "+title
+    const expanded=new Set(Array.from(document.querySelectorAll("details[open]"),e=>e.id))
+    root!.innerHTML=`<main class="wm-landing shift-view" id="${report?"reportMain":"missionMain"}">
+      <header><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a><a href="${report?link:"/?view=history"}">← ${report?"Mission Control":"Run History"}</a></header>
+      <section class="wm-intro">
+      <strong>${demo?"SIMULATED DEMO":"LIVE SESSION"} · ${escapeHtml(id)} ${session.interrupted?" · INTERRUPTED / RESUMED":""}</strong>
+      <h1>${title}</h1>
+      <p>Started ${escapeHtml(formatDate(session.startUtc))} ${session.endUtc?" · Ended "+escapeHtml(formatDate(session.endUtc)):""}</p>
+      <div class="shift-stats"><div><b>${done}${session.expected?" / "+session.expected:""}</b>Cycles complete</div><div><b>${issues.size}</b>Distinct findings</div><div><b>${attempts}</b>Repair attempts</div><div><b>${checks.filter(c=>c.result==="pass").length} / ${checks.length}</b>Checks passed</div></div>
+      ${report?`<h2>Findings and next steps</h2><p>${[...issues].map(escapeHtml).join(" · ")||"No issues recorded."}</p>
+      <p>${pending} pending gate results. ${review} cycles contain findings that need review.</p>
+      <p>${demo?"All checks and repairs were simulated. No live fix was published. ":""}${review||pending?"Review the affected cycles and confirm the candidate quality gate before approval.":"Review the recorded evidence before release."}</p>
+      <button class="button-quiet" onclick="window.print()">Print / Save PDF</button>`:ready?`<nav><button class="button-primary" id="open-morning-report">Open Morning Report →</button></nav>`:`<p role="status">${session.stop||session.endUtc?"Session incomplete. No final report.":"One Morning Report will be available after all cycles finish."}</p>`}
+      <h2>Execution timeline</h2>
+      ${details.map((d,i)=>`<details id="cycle-${i}" ${expanded.has("cycle-"+i)?"open":""}><summary>Cycle ${i+1} · ${escapeHtml(formatDate(d.run.startedAt))} · ${escapeHtml(d.run.status)}</summary>
+      <p>${escapeHtml(d.run.id)}</p><p>${d.issues.map(x=>escapeHtml(x.title)).join(", ")||"No findings recorded"} · ${d.attempts.length} attempts</p>
+      ${d.results.map(r=>`<p>Gate · ${escapeHtml(r.gate)}<br>${rows(r.checks).map(c=>escapeHtml(c.name)+" · "+escapeHtml(c.result)).join("<br>")}</p>`).join("")}</details>`).reverse().join("")}</section></main>`
+    root!.querySelector("#open-morning-report")?.addEventListener("click",()=>location.assign(link+"&report=1"));
+    if(!session.endUtc&&!session.stop)window.setTimeout(()=>void sessionPage(id),10000)
+  }catch{renderEmpty("Session unavailable","Refresh to retry loading the saved cycles.");root!.querySelector("#retry")?.replaceWith(Object.assign(document.createElement("a"),{href:location.href,textContent:"Retry"}))}
+}
+
+const params = new URLSearchParams(location.search);
+const historyView = params.get("view") === "history" && !params.has("runId") && !params.has("fixture");
+if (params.get("session")) void sessionPage(params.get("session")!);
+else if (historyView || params.has("runId") || params.has("fixture") || params.get("view") === "mission") {
+  if (historyView) document.title = "WebMedic | Run history";
+  void loadRuns();
+} else {
+  document.title = "WebMedic | Overnight website maintenance";
+  root.innerHTML = `
+    <main class="wm-landing">
+      <header><a class="wm-home" href="/" aria-label="WebMedic home"><img src="/webmedic.svg" alt="WebMedic"></a></header>
+      <section class="wm-intro wm-overview">
+        <h1>Your website never sleeps.<br><span>Neither does WebMedic.</span></h1>
+        <p>WebMedic is an AI-powered website maintenance assistant that detects usability issues, investigates their causes, attempts targeted repairs and verifies the results while you sleep.</p>
+        <p>Its autonomous agents work together to test mobile and desktop experiences, preserve progress through interruptions and flag issues that need human attention.</p>
+        <p>Our current implementation focuses on checkout usability, detecting problems such as overlapping buttons and blocked customer interactions.</p>
+        <p><strong>Wake up to a Morning Report</strong> showing what went wrong, what was repaired, what passed verification and what still needs your attention.</p>
+        <nav aria-label="Workspace">
+          <a href="/?fixture=dashboard">Explore Demo →</a>
+          <a href="/?view=history">Run History →</a>
+        </nav>
+      </section>
+    </main>`;
+}

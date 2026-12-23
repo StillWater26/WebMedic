@@ -24,3 +24,34 @@
 
 .empty-actions a.demo-open {display:inline-flex;align-items:center;background:#155d42;color:white;min-height:42px;padding:0 18px;text-decoration:none}
 .empty-actions a.demo-open:hover {background:#103e30}
+
+.wm-home{display:inline-flex;align-items:center;flex:none;background:transparent;padding:4px 0;line-height:0}.wm-home img{display:block;width:154px;height:auto}.wm-home:focus-visible{outline:3px solid #198461;outline-offset:3px}@media(max-width:650px){.wm-home img{width:114px}.wm-home{padding:6px}}
+
+.wm-landing{width:min(1200px,92%);margin:0 auto 60px;color:#17252f}
+.wm-landing header,.history-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #a4afa5}
+.wm-landing a{color:inherit;text-decoration:none;font-weight:650}
+.wm-landing .wm-home img{width:clamp(190px,23vw,286px)}
+.wm-intro{max-width:780px;margin:clamp(36px,8vh,94px) auto}
+.wm-intro h1 + p{margin-bottom:12px}
+.wm-intro p + p{margin-top:0}
+.wm-landing h1{font:750 clamp(34px,6vw,78px)/1.03 "Segoe UI",sans-serif;letter-spacing:-.055em;margin:0 0 24px}
+.wm-landing p{max-width:63ch;line-height:1.55;color:#42515b;font-size:clamp(16px,1.45vw,19px)}
+.wm-landing nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.wm-landing nav a{padding:16px 24px;border:1px solid #007779;border-radius:6px}
+.wm-landing nav a:first-child{background:#007779;color:white}
+.wm-landing nav a:hover,.history-row:hover{background:#d9f6e7}
+.wm-landing nav a:first-child:hover{background:#005d65}
+@media(max-width:540px){.wm-landing nav a{width:100%;text-align:center}.command-bar .brand-lockup{flex-wrap:wrap;gap:6px;font-size:11px}}
+.wm-overview{max-width:860px;margin:clamp(28px,5vh,60px) auto}
+.wm-overview h1{font-size:clamp(29px,5.1vw,68px);text-wrap:balance}
+.wm-overview h1 span,.wm-overview strong{color:#006d69}
+.wm-overview p{max-width:78ch;margin:0 0 14px;font-size:clamp(16px,1.35vw,18px)}
+.wm-overview nav{margin-top:24px}
+.shift-view .wm-intro{max-width:900px}
+.shift-view h1{margin:12px 0;font-size:clamp(36px,6vw,62px)}
+.shift-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));background:#122c32;color:white;gap:18px;padding:26px;border-radius:10px}
+.shift-stats b{display:block;color:#99f6d9;font-size:30px}
+.shift-view h2{margin-top:28px}
+.shift-view details{padding:16px 0;border-top:1px solid #b9c6bd;overflow-wrap:anywhere}
+.shift-view summary{cursor:pointer;font-weight:650}
+@media print{.shift-view header,.shift-view button{display:none}}
