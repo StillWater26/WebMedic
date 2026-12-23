@@ -6,6 +6,13 @@ When a shopper taps **Checkout** on the [demo store](https://github.com/StillWat
 
 The public dashboard shows repository activity and published shift evidence. A green check on WebMedic's main branch covers WebMedic itself. Each proposed repair needs its own quality gate on the target repository.
 
+## AI tools used besides Tirion
+
+- **OpenAI Codex** helped integrate the report API, fix dashboard and recovery issues, write and run tests, and prepare documentation.
+- **ChatGPT** helped generate the [report data adapter](apps/api/src/report-data.ts) through a Tirion session documented in the [worker guide](apps/worker/HANDOFF.md#development-evidence).
+
+These contributions describe development work. The live setup below uses Ollama and Qwen 2.5 3B as a configuration example. Check the shift evidence to see which model actually ran.
+
 ## What the agents do
 
 These are stages of one worker. Omega schedules checkout cycles on Linux. You start the worker once for the shift.
