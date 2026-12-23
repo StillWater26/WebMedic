@@ -92,8 +92,17 @@ function renderEmpty(title: string, body: string, canStart = false): void {
   root!.innerHTML = `<main class="mission-shell"><header class="command-bar"><div class="brand-lockup">WEBMEDIC <span>//</span> MISSION CONTROL</div></header><section class="p3-empty"><span class="eyebrow">RUN HISTORY</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p><div class="empty-actions">
     <a class="demo-open" href="/?fixture=dashboard">Open demo ↗</a>
     <a href="/morning-report.html?fixture=dashboard">Sample report ↗</a>
-    <button id="retry" class="button-quiet">${state.error ? "Retry" : "Check for runs"}</button>${canStart ? `<button class="button-primary" id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}</div></section></main>`;
-  root!.querySelector("#retry")?.addEventListener("click", () => void loadRuns());
+    <button id="retry" class="button-quiet">${state.error ? "Retry" : "Check for runs"}</button>${canStart ? `<button class="button-primary" id="start-run" ${state.busy ? "disabled" : ""}>${state.busy ? "Starting…" : "Start first run"}</button>` : ""}</div><p role="status" id="run-status"></p></section></main>`;
+  const retry = root!.querySelector<HTMLButtonElement>("#retry")!;
+  retry.addEventListener("click", async () => {
+    retry.disabled = true;
+    retry.textContent = "Checking…";
+    await loadRuns();
+    const status = root!.querySelector("#run-status");
+    if (status && !state.error && !state.runs.length) {
+      status.textContent = "Checked at " + new Date().toLocaleTimeString() + ". No live runs found on this device.";
+    }
+  });
   root!.querySelector("#start-run")?.addEventListener("click", () => void startRun());
 }
 
