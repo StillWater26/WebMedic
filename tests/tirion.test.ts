@@ -12,11 +12,12 @@ import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   createTirionAdapter,
+  localConfig,
   RuntimeCleanupError,
   createMockTirionAdapter,
   type Runtime,
 } from "../packages/adapters/tirion/index.ts";
-import { createOfflineTirionAdapter } from "../packages/adapters/tirion/docker.ts";
+import { isolatedProvider, createOfflineTirionAdapter } from "../packages/adapters/tirion/docker.ts";
 import { demoSha } from "../packages/workspace/index.ts";
 
 const request = {
@@ -251,4 +252,23 @@ test("runtime cleanup failure takes priority over cancellation", async () => {
   const result = await adapter({ ...request, signal: controller.signal });
   assert.partialDeepStrictEqual(result, { ok: false, error: "cleanup" });
   assert(!JSON.stringify(result).includes("private details"));
+});
+
+test("local provider needs explicit confirmation and a local model tag", () => {
+  const env = {TIRION_BIN:"/opt/tirion", WEBMEDIC_OLLAMA_MODEL:"local:7b"};
+  assert.equal(localConfig(env), undefined);
+  const approved = {...env, WEBMEDIC_FREE_ACCESS_CONFIRMED:"true"};
+  assert.equal(localConfig(approved)?.model, "local:7b");
+  for (const model of ["foo:cloud", "fixture:latest", "https://example.com", "--help", ""])
+    assert.equal(localConfig({...approved, WEBMEDIC_OLLAMA_MODEL:model}), undefined);
+});
+
+test("provider must have no external route and be pinned by container ID", () => {
+  const id = "a".repeat(64);
+  const valid = id + " true none ollama/ollama:latest";
+  assert.equal(isolatedProvider(valid), id);
+  for (const bad of ["host", "bridge", "default", "container:other"])
+    assert.throws(() => isolatedProvider(valid.replace("none", bad)));
+  assert.throws(() => isolatedProvider(valid.replace("true", "false")));
+  assert.throws(() => isolatedProvider(valid.replace("ollama/ollama", "other")));
 });
